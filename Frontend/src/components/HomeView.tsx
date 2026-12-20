@@ -135,7 +135,7 @@ export function HomeView({
           {
             index: 'STEP 3',
             title: 'Track shelter & earn credit',
-            body: 'Follow live care logs, verify every rupee released, and earn placement recognition.',
+            body: 'Follow care updates and earn contribution points after independent shelter verification.',
             icon: Award,
           },
         ]
@@ -155,7 +155,7 @@ export function HomeView({
           {
             index: 'STEP 3',
             title: 'Unlock verified care funds',
-            body: 'Upload bedding or vet bills for instant AI evidence scoring and escrow release.',
+            body: 'Submit receipts and care evidence for AI-assisted assessment and independent funding review.',
             icon: Coins,
           },
         ];
@@ -183,7 +183,7 @@ export function HomeView({
 
             <p className="text-[15.5px] sm:text-[17px] leading-[1.6] text-white/75 max-w-[500px]">
               One shared map connecting Indian street dogs and cats with nearby winter shelter,
-              community care, and verified INR funding—every cold night.
+              community care, and independently reviewed care requests—every cold night.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -226,7 +226,7 @@ export function HomeView({
             {
               icon: ShieldCheck,
               title: 'Every rupee stays traceable',
-              body: 'Smart-contract escrow locks INR donations until real shelter care evidence is verified.',
+              body: 'Care evidence and independent funding reviews stay recorded together. Payments are not enabled yet.',
             },
             {
               icon: Heart,
@@ -296,7 +296,7 @@ export function HomeView({
                 <p className="font-mono text-2xl font-semibold text-[#1C4B2E] tabular-nums">
                   {animals.length} active
                 </p>
-                <p className="text-[12.5px] text-[#525651]">verified street profiles</p>
+                <p className="text-[12.5px] text-[#525651]">reported animal profiles</p>
               </div>
               <span aria-hidden="true" className="h-10 w-px bg-[#E8DFCE]" />
               <div>
@@ -354,7 +354,7 @@ export function HomeView({
                 How we make every rupee count
               </h2>
               <p className="text-[15.5px] text-white/70">
-                Select a ring to see what your contribution unlocks directly inside winter escrow.
+              Explore illustrative care costs. Donation payments are not available yet.
               </p>
             </div>
 
@@ -497,21 +497,7 @@ export function HomeView({
                   {spotlightAnimal.conditionSummary}
                 </p>
 
-                <div className="space-y-1.5">
-                  <div className="flex justify-between text-[12.5px] font-mono text-white/85 tabular-nums">
-                    <span>Winter care escrow</span>
-                    <span>
-                      {formatINR(spotlightAnimal.fundingRaisedINR)} /{' '}
-                      {formatINR(spotlightAnimal.fundingGoalINR)}
-                    </span>
-                  </div>
-                  <div className="h-1.5 w-full bg-white/15 rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-[#F5AD28] transition-all duration-300"
-                      style={{ width: `${spotlightPct}%` }}
-                    />
-                  </div>
-                </div>
+                <p className="text-sm text-white/65">Care expenses can be submitted for independent review. Payments are not enabled yet.</p>
 
                 <div className="flex flex-wrap items-center gap-3 pt-2">
                   <button
@@ -551,7 +537,7 @@ export function HomeView({
               Why trust us? Evidence ensures fairness
             </h2>
             <p className="text-[15.5px] text-[#525651]">
-              Real bills, transparent escrows, zero guesswork.
+              Photographic care records, receipts, and independent review decisions.
             </p>
           </div>
 
@@ -559,13 +545,13 @@ export function HomeView({
             {[
               {
                 icon: ShieldCheck,
-                title: 'AI verifies care evidence before release',
-                body: 'Every bedding, ration, and vet claim is checked against invoices, care logs, and regional winter cost benchmarks.',
+                title: 'AI assists independent reviewers',
+                body: 'Groq-backed assessments help reviewers examine photographs, invoices, care history, and funding requests.',
               },
               {
                 icon: Lock,
-                title: 'Smart contracts lock every rupee',
-                body: 'Donations stay held in escrow with traceable hash receipts until shelter delivery is confirmed.',
+                title: 'Funding decisions stay accountable',
+                body: 'Distinct reviewers must agree on approved amounts. Payment processing and blockchain settlement are still being connected.',
               },
               {
                 icon: Award,

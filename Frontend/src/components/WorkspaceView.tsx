@@ -25,6 +25,7 @@ export function WorkspaceView({ snapshot, live, refresh, signOut, jumpToAnimal, 
     finally { setBusy(''); }
   }
   const runAgent = (agent: AgentName, entityType: string, entityId: string) => run('Assessment recorded for independent review', async () => {
+    setAssessment(null);
     setAssessment(await post<AssessmentDTO>('/agents/assessments', { agent, entityType, entityId }));
   });
   async function saveProfile(event: React.FormEvent<HTMLFormElement>) {
@@ -101,7 +102,7 @@ export function WorkspaceView({ snapshot, live, refresh, signOut, jumpToAnimal, 
       </form>
       <section className="space-y-4"><h2 className="text-xl font-bold">{reviewer ? 'Funding review queue' : 'Your funding requests'}</h2>
         {!snapshot.funding.length && <p className="text-sm text-white/55">No expense requests yet.</p>}
-        {snapshot.funding.map(f => <FundingCard key={f._id} request={f} reviewer={reviewer && f.requester !== user._id} run={run} busy={Boolean(busy)} onAgent={runAgent} />)}
+        {snapshot.funding.map(f => <FundingCard key={f._id} request={f} reviewer={reviewer && f.requester !== user._id && snapshot.animals.find(a => a._id === f.animal)?.report?.reporter !== user._id && !f.reviews.some(r => r.reviewer === user._id)} run={run} busy={Boolean(busy)} onAgent={runAgent} />)}
       </section>
     </section>
     <section className="border border-white/10 rounded-xl p-5 space-y-4"><h2 className="text-xl font-bold">AI assessments</h2>

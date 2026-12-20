@@ -16,10 +16,11 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
   catch { throw new ApiError('Cannot reach Winter Ledger. Check your connection and try again.', 0); }
   const body = await response.json().catch(() => null);
   if (!response.ok) {
-    if (response.status === 401 && token) { setToken(null); window.dispatchEvent(new Event('winter-ledger:session-expired')); }
+    if (response.status === 401 && token && getToken() === token) { setToken(null); window.dispatchEvent(new Event('winter-ledger:session-expired')); }
     const detail = body?.error?.details?.[0];
     throw new ApiError(detail ? `${detail.path.join('.')}: ${detail.message}` : body?.error?.message ?? `Request failed (${response.status})`, response.status, body?.error?.code);
   }
+  if (!body || typeof body !== 'object') throw new ApiError('Invalid server response. Check the backend URL and try again.', 502);
   return body as T;
 }
 export async function data<T>(path: string, options?: RequestInit): Promise<T> { return (await api<{ data: T }>(path, options)).data; }

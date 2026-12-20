@@ -84,6 +84,7 @@ export function AnimalDetailDrawer({
 
   async function handleUpdateSubmit(e: React.FormEvent) {
     e.preventDefault();
+    const form = e.currentTarget as HTMLFormElement;
     if (busy) return;
     if (updateNote.trim().length < 10) {
       setUpdateError('Describe the current condition in at least 10 characters.');
@@ -98,6 +99,7 @@ export function AnimalDetailDrawer({
     });
     setUpdateNote('');
     setCarePhoto(null);
+    form.reset();
     } catch (error) { setUpdateError(error instanceof Error ? error.message : 'Could not submit update.'); }
     finally { setBusy(false); }
   }
@@ -234,26 +236,7 @@ export function AnimalDetailDrawer({
               </div>
             )}
 
-            {/* Funding summary */}
-            <div className="pt-3 border-t border-white/10 space-y-2">
-              <div className="flex items-baseline justify-between gap-2">
-                <span className="text-[12.5px] text-white/65">Winter care escrow</span>
-                <span className="text-[12.5px] font-mono font-medium text-[#F7F2E8] tabular-nums">
-                  {formatINR(animal.fundingRaisedINR)} / {formatINR(animal.fundingGoalINR)}
-                </span>
-              </div>
-              <div className="h-1.5 w-full bg-white/12 rounded-full overflow-hidden">
-                <div
-                  className="h-full bg-[#F5AD28] transition-all duration-300"
-                  style={{ width: `${progressPct}%` }}
-                />
-              </div>
-              <p className="text-[11.5px] text-white/55">
-                Reported by <span className="text-[#F7F2E8] font-medium">{animal.reportedBy}</span>
-                <span aria-hidden="true"> · </span>
-                <span>{animal.breedNote}</span>
-              </p>
-            </div>
+            <p className="text-xs text-white/55">Reported by {animal.reportedBy}. {animal.activePlacementId ? "A shelter placement is reserved." : "A caregiver is still needed."}</p>
 
             {/* Inline offer assistance form */}
             {showAssistForm && (
@@ -428,36 +411,7 @@ export function AnimalDetailDrawer({
               <p className="text-[13px] text-white/85 leading-relaxed">{animal.aiEvidenceNote}</p>
             </div>
 
-            <dl className="space-y-2.5 text-[12.5px]">
-              <div className="flex items-baseline justify-between gap-4 pb-2 border-b border-white/[0.06]">
-                <dt className="text-white/60">Escrow contract</dt>
-                <dd className="font-mono text-[11.5px] text-[#F5AD28] truncate max-w-[200px]">
-                  {animal.escrowAddress}
-                </dd>
-              </div>
-              <div className="flex items-baseline justify-between gap-4 pb-2 border-b border-white/[0.06]">
-                <dt className="text-white/60">Raised to date</dt>
-                <dd className="font-mono font-medium text-[#F7F2E8] tabular-nums">
-                  {formatINR(animal.fundingRaisedINR)}
-                </dd>
-              </div>
-              <div className="flex items-baseline justify-between gap-4 pb-2 border-b border-white/[0.06]">
-                <dt className="text-white/60">Winter goal</dt>
-                <dd className="font-mono text-[#F7F2E8] tabular-nums">
-                  {formatINR(animal.fundingGoalINR)}
-                </dd>
-              </div>
-              <div className="flex items-baseline justify-between gap-4 pb-2 border-b border-white/[0.06]">
-                <dt className="text-white/60">Direct care share</dt>
-                <dd className="font-mono text-[#F7F2E8] tabular-nums">92%</dd>
-              </div>
-              <div className="flex items-baseline justify-between gap-4">
-                <dt className="text-white/60">Remaining need</dt>
-                <dd className="font-mono font-medium text-[#52C07D] tabular-nums">
-                  {formatINR(Math.max(0, animal.fundingGoalINR - animal.fundingRaisedINR))}
-                </dd>
-              </div>
-            </dl>
+            <p className="text-sm text-white/60">Donation payments and blockchain settlement are not available yet. Care records above reflect server-reviewed updates.</p>
           </div>
         )}
       </div>

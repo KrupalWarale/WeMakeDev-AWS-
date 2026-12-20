@@ -10,10 +10,10 @@ export function animalView(animal: AnimalDTO): AnimalProfile {
     code: `WL-${animal._id.slice(-6).toUpperCase()}`, name: animal.name, species: animal.species,
     breedNote: animal.breedNote, ageEstimate: animal.ageEstimate,
     status: animal.status === 'adopted' ? 'sheltered' : animal.status, city,
-    neighborhood: report?.neighborhood ?? '', landmark: '', lat: report?.location.coordinates[1] ?? CITIES[city].lat,
+    neighborhood: report?.neighborhood ?? '', landmark: report?.landmark ?? '', lat: report?.location.coordinates[1] ?? CITIES[city].lat,
     lng: report?.location.coordinates[0] ?? CITIES[city].lng, photoUrl: animal.photoUrl, photoAlt: animal.name,
     reportedAt: report?.createdAt ?? animal.createdAt, reportedBy: 'Community reporter', reportedByUserId: report?.reporter ?? animal.reporter,
-    nightTempC: NaN, conditionSummary: report?.condition ?? '', immediateNeeds: report?.needs ?? [],
+    nightTempC: report?.estimatedNightTempC ?? NaN, conditionSummary: report?.condition ?? '', immediateNeeds: report?.needs ?? [],
     fundingGoalINR: 0, fundingRaisedINR: 0, escrowAddress: '', aiEvidenceNote: animal.activePlacement ? 'A caregiver has accepted this animal. Check placement verification in your workspace.' : 'Report recorded. Independent shelter verification is required.',
     history: report ? [{ id: report._id, date: report.createdAt, title: 'Animal reported', actor: 'Community reporter', note: report.condition, kind: 'report' }] : [], updates: [],
   };
@@ -27,8 +27,8 @@ export function shelterView(shelter: ShelterDTO): ShelterSpace {
     lng: point?.coordinates[0] ?? CITIES[city].lng, approximateLocation: !shelter.location,
     photoUrl: '', photoAlt: shelter.name, totalCapacity: shelter.capacity, occupied: shelter.occupied, acceptsSpecies: shelter.species,
     availableFrom: shelter.availableFrom.slice(0, 10), availableUntil: shelter.availableUntil.slice(0, 10),
-    maxDurationDays: Math.max(1, Math.ceil((Date.parse(shelter.availableUntil) - Date.now()) / 86400000)),
-    amenities: [], careSupportNote: '', isAccepting: shelter.accepting, verified: shelter.verified,
+    maxDurationDays: Math.min(shelter.maxDurationDays ?? 21, Math.max(1, Math.ceil((Date.parse(shelter.availableUntil) - Date.now()) / 86400000))),
+    amenities: shelter.amenities ?? [], careSupportNote: shelter.careSupportNote ?? '', isAccepting: shelter.accepting, verified: shelter.verified,
   };
 }
 export function userView(user: UserDTO, rewards: RewardDTO[]): UserProfile {

@@ -258,7 +258,7 @@ export function MapView({
             {activeCityConfig && (
               <p className="text-[11.5px] text-white/65 leading-snug pt-1.5 border-t border-white/10">
                 <span className="font-mono font-medium text-[#F5AD28] tabular-nums">
-                  {activeCityConfig.avgNightTempC}°C night low
+                  {activeCityConfig.avgNightTempC}°C seasonal reference
                 </span>
                 <span aria-hidden="true"> · </span>
                 <span>{activeCityConfig.advisory}</span>

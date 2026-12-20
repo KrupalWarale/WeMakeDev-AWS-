@@ -22,7 +22,8 @@ export default function ConnectedApp() {
   const [selectedType, setSelectedType] = useState<'animal' | 'shelter' | null>(null); const [selectedId, setSelectedId] = useState<string | null>(null);
   const [toast, setToast] = useState(''); const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [selfReport, setSelfReport] = useState<{ reportId: string; animalId: string; days: number } | null>(null);
-  const [detail, setDetail] = useState<{ animalId: string; care: CareDTO[]; reports: ReportDTO[]; placements: Pick<PlacementDTO, '_id' | 'status' | 'startsAt' | 'endsAt' | 'verifiedAt'>[] } | null>(null);
+  useEffect(() => { setSelfReport(null); }, [snapshot.user?._id]);
+  const [detail, setDetail] = useState<{ animalId: string; care: CareDTO[]; reports: ReportDTO[]; placements: Pick<PlacementDTO, '_id' | 'status' | 'startsAt' | 'endsAt' | 'verifiedAt'>[]; assistance: { _id: string; type: string; note: string; createdAt: string }[] } | null>(null);
   const notify = useCallback((message: string) => { setToast(message); if (timer.current) clearTimeout(timer.current); timer.current = setTimeout(() => setToast(''), 6000); }, []);
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
   const animals = useMemo(() => snapshot.animals.map(animal => {
@@ -31,18 +32,18 @@ export default function ConnectedApp() {
     if (placement) { result.shelterId = placement.shelter; result.shelterName = snapshot.myShelters.find(s => s._id === placement.shelter)?.name ?? snapshot.shelters.find(s => s._id === placement.shelter)?.name; }
     if (detail?.animalId === animal._id) {
       result.updates = detail.care.map(c => ({ id: c._id, date: c.createdAt, author: 'Verified caregiver', role: 'Caregiver', note: c.note, verified: true }));
-      result.history = [...detail.placements.map(p => ({ id: p._id, date: p.startsAt, title: `Shelter placement: ${p.status}`, actor: 'Community caregiver', note: `Placement through ${new Date(p.endsAt).toLocaleDateString()}`, kind: 'shelter' as const })), ...detail.reports.map(r => ({ id: r._id, date: r.createdAt, title: 'Rescue report', actor: 'Community reporter', note: r.condition, kind: 'report' as const }))];
+      result.history = [...detail.placements.map(p => ({ id: p._id, date: p.startsAt, title: `Shelter placement: ${p.status}`, actor: 'Community caregiver', note: `Placement through ${new Date(p.endsAt).toLocaleDateString()}`, kind: 'shelter' as const })), ...detail.reports.map(r => ({ id: r._id, date: r.createdAt, title: 'Rescue report', actor: 'Community reporter', note: r.condition, kind: 'report' as const })), ...(detail.assistance ?? []).map(a => ({ id: a._id, date: a.createdAt, title: `${a.type.replaceAll('_', ' ')} pledged`, actor: 'Community volunteer', note: a.note, kind: 'assistance' as const }))].sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
     }
     return result;
   }), [snapshot.animals, snapshot.placements, snapshot.myShelters, snapshot.shelters, detail]);
   const shelters = useMemo(() => {
     const merged = new Map(snapshot.shelters.map(s => [s._id, s])); snapshot.myShelters.forEach(s => merged.set(s._id, s));
-    return [...merged.values()].map(shelterView);
+    return [...merged.values()].filter(s => s.accepting && Date.parse(s.availableFrom) <= Date.now() && Date.parse(s.availableUntil) > Date.now()).map(shelterView);
   }, [snapshot.shelters, snapshot.myShelters]);
   useEffect(() => {
     if (selectedType !== 'animal' || !selectedId) { setDetail(null); return; }
     let active = true;
-    data<{ care: CareDTO[]; reports: ReportDTO[]; placements: PlacementDTO[] }>(`/animals/${selectedId}`).then(value => { if (active) setDetail({ animalId: selectedId, ...value }); }).catch(error => { if (active) notify(error.message); });
+    data<{ care: CareDTO[]; reports: ReportDTO[]; placements: PlacementDTO[]; assistance: { _id: string; type: string; note: string; createdAt: string }[] }>(`/animals/${selectedId}`).then(value => { if (active) setDetail({ animalId: selectedId, ...value }); }).catch(error => { if (active) notify(error.message); });
     return () => { active = false; };
   }, [selectedType, selectedId, snapshot.animals, notify]);
   function navigate(next: ViewId) { setView(next); window.scrollTo({ top: 0, behavior: 'smooth' }); }
@@ -56,6 +57,7 @@ export default function ConnectedApp() {
       name: animal.name, species: animal.species, breedNote: animal.breedNote, ageEstimate: animal.ageEstimate,
       photoId: photo.id, location: { type: 'Point', coordinates: [animal.lng, animal.lat] }, city: animal.city,
       neighborhood: animal.neighborhood, condition: animal.conditionSummary, needs: animal.immediateNeeds, urgent: animal.status === 'urgent',
+      landmark: animal.landmark, ...(Number.isFinite(animal.nightTempC) ? { estimatedNightTempC: animal.nightTempC } : {}),
     });
     await ledger.reload();
     if (personal) { setSelfReport({ reportId: result.report._id, animalId: result.animal._id, days }); navigate('shelters'); notify('Report saved. Register your shelter space below to continue with personal care.'); }
@@ -67,9 +69,10 @@ export default function ConnectedApp() {
       name: shelter.name, kind: shelter.kind, city: shelter.city, neighborhood: shelter.neighborhood, address: shelter.addressHint,
       location: { type: 'Point', coordinates: [shelter.lng, shelter.lat] }, photoId: photo.id, capacity: shelter.totalCapacity,
       species: shelter.acceptsSpecies, availableFrom: new Date(`${shelter.availableFrom}T00:00:00`).toISOString(), availableUntil: new Date(`${shelter.availableUntil}T23:59:59`).toISOString(),
+      amenities: shelter.amenities, careSupportNote: shelter.careSupportNote, maxDurationDays: shelter.maxDurationDays,
     });
     if (selfReport) {
-      const until = Math.min(Date.now() + selfReport.days * 86400000, Date.parse(saved.availableUntil));
+      const until = Math.min(Date.now() + Math.min(selfReport.days, saved.maxDurationDays ?? 21) * 86400000, Date.parse(saved.availableUntil));
       try {
         await post('/placements', { reportId: selfReport.reportId, shelterId: saved._id, endsAt: new Date(until).toISOString() });
         setSelfReport(null); await ledger.reload(); navigate('profile'); notify('Shelter registered and placement reserved. Submit arrival evidence from your workspace.');
@@ -82,7 +85,7 @@ export default function ConnectedApp() {
     requireLogin(); const animal = animals.find(a => a.id === animalId); const shelter = snapshot.myShelters.find(s => s._id === shelterId);
     if (!animal?.reportId || !shelter) throw new Error('Choose one of your own shelter spaces.');
     if (animal.activePlacementId) throw new Error('This animal already has a caregiver reservation.');
-    await post('/placements', { reportId: animal.reportId, shelterId, endsAt: new Date(Math.min(Date.now() + 7 * 86400000, Date.parse(shelter.availableUntil))).toISOString() });
+    await post('/placements', { reportId: animal.reportId, shelterId, endsAt: new Date(Math.min(Date.now() + Math.min(7, shelter.maxDurationDays ?? 21) * 86400000, Date.parse(shelter.availableUntil))).toISOString() });
     await ledger.reload(); navigate('profile'); notify('Placement reserved. Upload arrival evidence for independent verification.');
   }
   async function assist(animalId: string, payload: { type: AssistanceType; note: string; shelterId?: string }) {

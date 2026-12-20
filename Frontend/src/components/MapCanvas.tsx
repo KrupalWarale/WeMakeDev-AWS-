@@ -35,6 +35,7 @@ export function MapCanvas({
   const mapRef = useRef<L.Map | null>(null);
   const markerLayerRef = useRef<L.LayerGroup | null>(null);
   const lastCityRef = useRef<CityId | 'all' | null>(null);
+  const lastBoundsRef = useRef('');
   const callbacksRef = useRef({ onSelectAnimal, onSelectShelter });
   callbacksRef.current = { onSelectAnimal, onSelectShelter };
 
@@ -170,20 +171,24 @@ export function MapCanvas({
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
-    if (lastCityRef.current === activeCity) return;
-    lastCityRef.current = activeCity;
-
     if (activeCity === 'all') {
       const coords: [number, number][] = [
         ...animals.map((a) => [a.lat, a.lng] as [number, number]),
         ...shelters.map((s) => [s.lat, s.lng] as [number, number]),
       ];
+      const boundsKey = JSON.stringify(coords);
+      if (lastCityRef.current === activeCity && lastBoundsRef.current === boundsKey) return;
+      lastBoundsRef.current = boundsKey;
+      lastCityRef.current = activeCity;
       if (coords.length > 0) {
         const bounds = L.latLngBounds(coords);
         map.flyToBounds(bounds.pad(0.25), { duration: 0.7, maxZoom: 12 });
       }
       return;
     }
+
+    if (lastCityRef.current === activeCity) return;
+    lastCityRef.current = activeCity;
 
     const city = CITIES[activeCity];
     if (city) {

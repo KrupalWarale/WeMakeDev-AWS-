@@ -132,11 +132,11 @@ export function AboutView({ animals, shelters, transactions, onNavigate }: About
               <p className="text-[12px] text-white/60">Across {shelters.length} host spaces</p>
             </div>
             <div className="space-y-1">
-              <dt className="text-[12.5px] text-white/70">Tracked escrow pool</dt>
+              <dt className="text-[12.5px] text-white/70">Payment processing</dt>
               <dd className="font-mono text-3xl font-semibold text-white tabular-nums">
-                {formatINR(totalRaised)}
+                Not enabled
               </dd>
-              <p className="text-[12px] text-white/60">92% earmarked for direct care</p>
+              <p className="text-[12px] text-white/60">Care requests can be submitted for independent review</p>
             </div>
           </dl>
         </div>
@@ -170,8 +170,8 @@ export function AboutView({ animals, shelters, transactions, onNavigate }: About
                 body: 'When a shelter requests financial help for bedding, rations, or vet bills, evidence completeness, care history, and local cost benchmarks are scored.',
               },
               {
-                index: '04. Release',
-                body: 'Approved amounts unlock from escrow directly into a public INR ledger entry with a sealed transaction hash and reporter placement credit.',
+                index: '04. Review',
+                body: 'Independent reviewers authorize eligible care amounts. Payment settlement will be added separately; reporter points follow verified shelter placement.',
               },
             ].map((step) => (
               <div

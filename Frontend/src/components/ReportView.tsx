@@ -1,10 +1,11 @@
-import { useState } from 'react';
-import { Upload, Check, ArrowRight, ArrowLeft } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Check, ArrowRight, ArrowLeft } from 'lucide-react';
 import type { AnimalProfile, AnimalStatus, CityId, Species } from '../types';
 import { CITY_LIST, CITIES } from '../data/seed';
 import { formatCoords, validateReportInput } from '../utils/ledger';
 import { MapPicker } from './MapPicker';
 import { FallbackImage } from './FallbackImage';
+import { LiveCameraCapture } from './LiveCameraCapture';
 
 interface ReportViewProps {
   defaultReporterName: string;
@@ -62,17 +63,19 @@ export function ReportView({
     setNightTempC(CITIES[nextCity].avgNightTempC);
   }
 
-  function handleFileUpload(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setPhotoFile(file);
+  useEffect(() => {
+    if (!photoFile) { setPhotoUrl(''); return; }
     const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        setPhotoUrl(reader.result);
-      }
-    };
-    reader.readAsDataURL(file);
+    reader.onload = () => { if (typeof reader.result === 'string') setPhotoUrl(reader.result); };
+    reader.readAsDataURL(photoFile);
+    return () => { reader.onload = null; if (reader.readyState === 1) reader.abort(); };
+  }, [photoFile]);
+
+  function goToStep(next: 1 | 2 | 3) {
+    if (next > 1 && !photoFile) {
+      setErrors({ submit: 'Take a live animal photo before continuing.' }); setStep(1); return;
+    }
+    setStep(next);
   }
 
   function toggleNeed(need: string) {
@@ -84,7 +87,7 @@ export function ReportView({
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (busy) return;
-    if (!photoFile) { setErrors({ submit: 'Upload a current animal photograph before submitting.' }); setStep(1); return; }
+    if (!photoFile) { setErrors({ submit: 'Take a live animal photo before submitting.' }); setStep(1); return; }
     const validation = validateReportInput({
       name,
       neighborhood,
@@ -166,7 +169,7 @@ export function ReportView({
               Report a street animal
             </h1>
             <p className="text-[14.5px] text-white/70 mt-2 max-w-2xl">
-              Pin an animal’s location, attach a clear photograph, and alert nearby shelter hosts and
+              Pin an animal’s location, take a live photo, and alert nearby shelter hosts and
               volunteers before temperatures fall tonight.
             </p>
           </div>
@@ -183,7 +186,7 @@ export function ReportView({
               <li key={s.num}>
                 <button
                   type="button"
-                  onClick={() => setStep(s.num)}
+                  onClick={() => goToStep(s.num)}
                   className={`inline-flex items-center gap-1.5 font-medium whitespace-nowrap transition-colors ${
                     step === s.num
                       ? 'text-[#F5AD28]'
@@ -308,23 +311,11 @@ export function ReportView({
                   </div>
                 </div>
 
-                {/* Photo upload & sample picker */}
-                <div className="space-y-3 pt-3 border-t border-white/10">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[12.5px] font-medium text-white/85">Photograph</span>
-                    <label className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#F5AD28] hover:underline cursor-pointer">
-                      <Upload className="w-3.5 h-3.5" />
-                      <span>Upload from device</span>
-                      <input
-                        type="file"
-                        accept="image/jpeg,image/png,image/webp"
-                        onChange={handleFileUpload}
-                        className="sr-only"
-                      />
-                    </label>
-                  </div>
-                  <p className="text-xs text-white/50">{photoFile?.name ?? 'Choose a current photo from your device. JPEG, PNG, or WebP, up to 8 MB.'}</p>
-                </div>
+                <LiveCameraCapture
+                  hasPhoto={Boolean(photoFile)}
+                  onCapture={file => { setPhotoFile(file); setErrors({}); }}
+                  onReset={() => { setPhotoFile(null); setPhotoUrl(''); setErrors({}); }}
+                />
 
                 <div>
                   <label
@@ -372,7 +363,7 @@ export function ReportView({
                 <div className="flex justify-end pt-2">
                   <button
                     type="button"
-                    onClick={() => setStep(2)}
+                    onClick={() => goToStep(2)}
                     className="inline-flex items-center gap-2 px-5 py-2.5 text-[13.5px] font-bold bg-[#F5AD28] text-[#181A18] rounded-md hover:bg-[#E59D18] transition-colors"
                   >
                     <span>Continue to location</span>
@@ -570,7 +561,7 @@ export function ReportView({
                 <div className="flex items-center justify-between pt-3 border-t border-white/10">
                   <button
                     type="button"
-                    onClick={() => setStep(2)}
+                    onClick={() => goToStep(2)}
                     className="inline-flex items-center gap-1.5 px-4 py-2 text-[13px] font-medium text-white/65 hover:text-white"
                   >
                     <ArrowLeft className="w-4 h-4" />
@@ -595,7 +586,7 @@ export function ReportView({
                 <FallbackImage
                   src={photoUrl}
                   alt={name || 'Report preview'}
-                  label="Upload or choose a photo"
+                  label="Take a live animal photo"
                   className="w-full h-full object-cover"
                 />
               </div>

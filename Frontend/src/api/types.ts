@@ -6,6 +6,7 @@ export interface UserDTO {
 export interface ReportDTO {
   _id: string; animal: string; reporter: string; photo: string; location: Point;
   city: string; neighborhood: string; condition: string; needs: string[]; status: string; createdAt: string;
+  landmark?: string; estimatedNightTempC?: number;
 }
 export interface AnimalDTO {
   _id: string; name: string; species: 'dog' | 'cat'; breedNote: string; ageEstimate: string;
@@ -16,6 +17,7 @@ export interface ShelterDTO {
   _id: string; owner: string; name: string; kind: string; city: string; neighborhood: string;
   address?: string; location?: Point; mapLocation?: Point; photo: string; capacity: number; occupied: number;
   species: ('dog' | 'cat')[]; availableFrom: string; availableUntil: string; accepting: boolean; verified: boolean;
+  amenities?: string[]; careSupportNote?: string; maxDurationDays?: number;
 }
 export interface ReviewDTO { reviewer: string; decision: 'approve' | 'reject'; note: string; amountINR?: number; at: string }
 export interface PlacementDTO {
