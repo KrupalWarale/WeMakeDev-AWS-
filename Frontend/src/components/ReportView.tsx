@@ -1,15 +1,15 @@
 import { useState } from 'react';
 import { Upload, Check, ArrowRight, ArrowLeft } from 'lucide-react';
 import type { AnimalProfile, AnimalStatus, CityId, Species } from '../types';
-import { CITY_LIST, CITIES, PRESET_REPORT_PHOTOS } from '../data/seed';
-import { createLedgerHash, formatCoords, validateReportInput } from '../utils/ledger';
+import { CITY_LIST, CITIES } from '../data/seed';
+import { formatCoords, validateReportInput } from '../utils/ledger';
 import { MapPicker } from './MapPicker';
 import { FallbackImage } from './FallbackImage';
 
 interface ReportViewProps {
   defaultReporterName: string;
   defaultReporterId: string;
-  onSubmitReport: (animal: AnimalProfile, offeredPersonalShelter: boolean) => void;
+  onSubmitReport: (animal: AnimalProfile, offeredPersonalShelter: boolean, file: File, duration: number) => Promise<void>;
 }
 
 const NEED_OPTIONS = [
@@ -32,7 +32,9 @@ export function ReportView({
   const [breedNote, setBreedNote] = useState('Indian Pariah (Indie)');
   const [ageEstimate, setAgeEstimate] = useState('~2 yrs');
   const [status, setStatus] = useState<AnimalStatus>('urgent');
-  const [photoUrl, setPhotoUrl] = useState(PRESET_REPORT_PHOTOS[0].url);
+  const [photoUrl, setPhotoUrl] = useState('');
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [busy, setBusy] = useState(false);
   const [conditionSummary, setConditionSummary] = useState('');
   const [immediateNeeds, setImmediateNeeds] = useState<string[]>([
     'Covered overnight shelter',
@@ -63,6 +65,7 @@ export function ReportView({
   function handleFileUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
+    setPhotoFile(file);
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === 'string') {
@@ -78,8 +81,10 @@ export function ReportView({
     );
   }
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (busy) return;
+    if (!photoFile) { setErrors({ submit: 'Upload a current animal photograph before submitting.' }); setStep(1); return; }
     const validation = validateReportInput({
       name,
       neighborhood,
@@ -111,7 +116,7 @@ export function ReportView({
       species,
       breedNote: breedNote.trim() || (species === 'dog' ? 'Indian Pariah (Indie)' : 'Indian Domestic Cat'),
       ageEstimate: ageEstimate.trim() || 'Unknown',
-      status: isPersonal ? 'sheltered' : status,
+      status: status === 'sheltered' ? 'needs_shelter' : status,
       city,
       neighborhood: neighborhood.trim(),
       landmark: landmark.trim() || `${neighborhood.trim()} main lane`,
@@ -127,7 +132,7 @@ export function ReportView({
       immediateNeeds: immediateNeeds.length > 0 ? immediateNeeds : ['Warm bedding'],
       fundingGoalINR: isPersonal ? 2500 : 4000,
       fundingRaisedINR: 0,
-      escrowAddress: createLedgerHash(`ESCROW-${code}-${id}`),
+      escrowAddress: '',
       aiEvidenceNote:
         'Report submitted with photograph and pinned coordinates. Nearby hosts notified for verification.',
       history: [
@@ -145,7 +150,10 @@ export function ReportView({
       updates: [],
     };
 
-    onSubmitReport(animal, isPersonal);
+    setBusy(true);
+    try { await onSubmitReport(animal, isPersonal, photoFile, shelterDurationDays); }
+    catch (error) { setErrors({ submit: error instanceof Error ? error.message : 'Could not submit report.' }); }
+    finally { setBusy(false); }
   }
 
   return (
@@ -211,6 +219,7 @@ export function ReportView({
         >
           {/* Form column */}
           <div className="lg:col-span-7 bg-[#161816] border border-white/10 rounded-xl p-6 space-y-6">
+            {errors.submit && <p role="alert" className="text-sm text-[#E86B5A]">{errors.submit}</p>}
             {step === 1 && (
               <div className="space-y-5 wl-animate-fade">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -295,7 +304,6 @@ export function ReportView({
                     >
                       <option value="urgent">Urgent exposure</option>
                       <option value="needs_shelter">Needs shelter</option>
-                      <option value="sheltered">Already sheltered</option>
                     </select>
                   </div>
                 </div>
@@ -309,33 +317,13 @@ export function ReportView({
                       <span>Upload from device</span>
                       <input
                         type="file"
-                        accept="image/*"
+                        accept="image/jpeg,image/png,image/webp"
                         onChange={handleFileUpload}
                         className="sr-only"
                       />
                     </label>
                   </div>
-                  <div className="grid grid-cols-5 gap-2">
-                    {PRESET_REPORT_PHOTOS.map((preset) => (
-                      <button
-                        key={preset.url}
-                        type="button"
-                        onClick={() => setPhotoUrl(preset.url)}
-                        aria-label={`Use sample photo: ${preset.label}`}
-                        className={`relative aspect-[4/3] rounded overflow-hidden border-2 transition-all ${
-                          photoUrl === preset.url
-                            ? 'border-[#F5AD28] ring-1 ring-[#F5AD28]/40'
-                            : 'border-white/10 opacity-65 hover:opacity-100'
-                        }`}
-                      >
-                        <FallbackImage
-                          src={preset.url}
-                          alt={preset.label}
-                          className="w-full h-full object-cover"
-                        />
-                      </button>
-                    ))}
-                  </div>
+                  <p className="text-xs text-white/50">{photoFile?.name ?? 'Choose a current photo from your device. JPEG, PNG, or WebP, up to 8 MB.'}</p>
                 </div>
 
                 <div>
@@ -571,7 +559,7 @@ export function ReportView({
                     id="rep-reporter"
                     type="text"
                     value={reportedBy}
-                    onChange={(e) => setReportedBy(e.target.value)}
+                      readOnly
                     className="w-full px-3 py-2 text-[13.5px] border border-white/14 rounded-md bg-[#0E1010] text-[#F7F2E8] focus:border-[#F5AD28] focus:outline-none"
                   />
                   {errors.reportedBy && (
@@ -590,9 +578,10 @@ export function ReportView({
                   </button>
                   <button
                     type="submit"
+                    disabled={busy}
                     className="px-6 py-2.5 text-[13.5px] font-bold bg-[#F5AD28] text-[#181A18] rounded-md hover:bg-[#E59D18] transition-colors"
                   >
-                    Publish report to map
+                    {busy ? 'Uploading and saving…' : 'Publish report to map'}
                   </button>
                 </div>
               </div>

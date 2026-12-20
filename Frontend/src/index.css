@@ -1,5 +1,11 @@
 @import "tailwindcss";
 
+.wl-input { width: 100%; background: #0e1010; border: 1px solid #ffffff26; border-radius: 6px; padding: 10px 12px; color: #f7f2e8; }
+.wl-button { border-radius: 6px; background: #f5ad28; color: #181a18; padding: 10px 16px; font-weight: 700; font-size: 14px; }
+.wl-button:disabled { opacity: .45; cursor: wait; }
+.wl-secondary { border: 1px solid #ffffff26; border-radius: 6px; padding: 8px 12px; font-size: 13px; }
+.wl-secondary:disabled { opacity: .45; }
+
 @theme {
   --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;

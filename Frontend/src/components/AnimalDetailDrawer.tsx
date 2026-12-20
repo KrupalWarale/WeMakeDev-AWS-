@@ -18,8 +18,8 @@ interface AnimalDetailDrawerProps {
   onOfferAssistance: (
     animalId: string,
     payload: { type: AssistanceType; note: string; shelterId?: string },
-  ) => void;
-  onAddCareUpdate: (animalId: string, payload: { note: string; tempC?: number }) => void;
+  ) => Promise<void>;
+  onAddCareUpdate: (animalId: string, payload: { note: string; file?: File }) => Promise<void>;
   onSelectShelter: (shelterId: string) => void;
 }
 
@@ -45,7 +45,8 @@ export function AnimalDetailDrawer({
   const [assistError, setAssistError] = useState('');
 
   const [updateNote, setUpdateNote] = useState('');
-  const [updateTemp, setUpdateTemp] = useState(String(animal.nightTempC));
+  const [carePhoto, setCarePhoto] = useState<File | null>(null);
+  const [busy, setBusy] = useState(false);
   const [updateError, setUpdateError] = useState('');
 
   const eligibleShelters = nearbyShelters.filter(
@@ -61,35 +62,44 @@ export function AnimalDetailDrawer({
 
   const statusColor = getStatusColor(animal.status);
 
-  function handleAssistSubmit(e: React.FormEvent) {
+  async function handleAssistSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (assistNote.trim().length < 8) {
-      setAssistError('Add a short coordination note (at least 8 characters).');
+    if (busy) return;
+    if (assistNote.trim().length < 10) {
+      setAssistError('Add a short coordination note (at least 10 characters).');
       return;
     }
     setAssistError('');
-    onOfferAssistance(animal.id, {
+    setBusy(true);
+    try { await onOfferAssistance(animal.id, {
       type: assistType,
       note: assistNote.trim(),
       shelterId: assistType === 'shelter' && chosenShelterId ? chosenShelterId : undefined,
     });
     setAssistNote('');
     setShowAssistForm(false);
+    } catch (error) { setAssistError(error instanceof Error ? error.message : 'Could not save assistance.'); }
+    finally { setBusy(false); }
   }
 
-  function handleUpdateSubmit(e: React.FormEvent) {
+  async function handleUpdateSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (busy) return;
     if (updateNote.trim().length < 10) {
       setUpdateError('Describe the current condition in at least 10 characters.');
       return;
     }
     setUpdateError('');
-    const parsedTemp = Number(updateTemp);
-    onAddCareUpdate(animal.id, {
+    if (!carePhoto) { setUpdateError('Attach a current care photograph.'); return; }
+    setBusy(true);
+    try { await onAddCareUpdate(animal.id, {
       note: updateNote.trim(),
-      tempC: Number.isFinite(parsedTemp) ? parsedTemp : undefined,
+      file: carePhoto,
     });
     setUpdateNote('');
+    setCarePhoto(null);
+    } catch (error) { setUpdateError(error instanceof Error ? error.message : 'Could not submit update.'); }
+    finally { setBusy(false); }
   }
 
   return (
@@ -186,7 +196,7 @@ export function AnimalDetailDrawer({
               <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11.5px] font-mono text-white/55 pt-0.5 tabular-nums">
                 <span>{formatCoords(animal.lat, animal.lng)}</span>
                 <span aria-hidden="true">·</span>
-                <span className="text-[#F5AD28]">Night low {animal.nightTempC}°C</span>
+                <span className="text-[#F5AD28]">{Number.isFinite(animal.nightTempC) ? `Estimated low ${animal.nightTempC}°C` : 'Forecast not available'}</span>
                 <span aria-hidden="true">·</span>
                 <span>Reported {animal.reportedAt}</span>
               </div>
@@ -318,9 +328,10 @@ export function AnimalDetailDrawer({
 
                 <button
                   type="submit"
+                  disabled={busy}
                   className="w-full py-2 px-4 text-[13px] font-bold bg-[#F5AD28] text-[#181A18] rounded-md hover:bg-[#E59D18] transition-colors"
                 >
-                  Confirm commitment
+                  {busy ? 'Saving…' : 'Confirm commitment'}
                 </button>
               </form>
             )}
@@ -341,22 +352,23 @@ export function AnimalDetailDrawer({
                 className="w-full px-3 py-2 text-[13px] bg-[#0E1010] border border-white/15 rounded-md text-[#F7F2E8] placeholder:text-white/40"
               />
               <div className="flex items-center gap-2">
-                <label className="text-[12px] text-white/65 whitespace-nowrap" htmlFor="update-temp">
-                  Temp (°C)
+                <label className="text-[12px] text-white/65" htmlFor="update-photo">
+                  Care photo
                 </label>
                 <input
-                  id="update-temp"
-                  type="number"
-                  value={updateTemp}
-                  onChange={(e) => setUpdateTemp(e.target.value)}
-                  className="w-16 px-2 py-1.5 text-[12.5px] font-mono tabular-nums bg-[#0E1010] border border-white/15 rounded-md text-[#F7F2E8]"
+                  id="update-photo"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={(e) => setCarePhoto(e.target.files?.[0] ?? null)}
+                  className="min-w-0 w-36 text-xs"
                 />
                 <button
                   type="submit"
+                  disabled={busy}
                   className="ml-auto inline-flex items-center gap-1.5 px-3 py-1.5 text-[12.5px] font-bold bg-[#F5AD28] text-[#181A18] rounded-md hover:bg-[#E59D18] transition-colors whitespace-nowrap"
                 >
                   <Send className="w-3.5 h-3.5" />
-                  <span>Post update</span>
+                  <span>{busy ? 'Saving…' : 'Post update'}</span>
                 </button>
               </div>
               {updateError && <p className="text-[12px] text-[#E86B5A]">{updateError}</p>}

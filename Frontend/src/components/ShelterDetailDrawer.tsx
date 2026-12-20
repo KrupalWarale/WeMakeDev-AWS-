@@ -5,10 +5,11 @@ import { formatCoords, getOpenBeds } from '../utils/ledger';
 import { FallbackImage } from './FallbackImage';
 
 interface ShelterDetailDrawerProps {
+  canManage?: boolean;
   shelter: ShelterSpace;
   unshelteredAnimals: AnimalProfile[];
   onClose: () => void;
-  onAssignAnimal: (animalId: string, shelterId: string) => void;
+  onAssignAnimal: (animalId: string, shelterId: string) => Promise<void>;
   onSelectAnimal: (animalId: string) => void;
   residentAnimals: AnimalProfile[];
 }
@@ -20,17 +21,22 @@ export function ShelterDetailDrawer({
   onClose,
   onAssignAnimal,
   onSelectAnimal,
+  canManage,
 }: ShelterDetailDrawerProps) {
   const openBeds = getOpenBeds(shelter);
   const compatible = unshelteredAnimals.filter((a) =>
     shelter.acceptsSpecies.includes(a.species),
   );
   const [selectedAnimalId, setSelectedAnimalId] = useState(compatible[0]?.id ?? '');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
 
-  function handleAssign() {
-    if (!selectedAnimalId || openBeds <= 0) return;
-    onAssignAnimal(selectedAnimalId, shelter.id);
-    setSelectedAnimalId('');
+  async function handleAssign() {
+    if (!selectedAnimalId || openBeds <= 0 || busy) return;
+    setBusy(true); setError('');
+    try { await onAssignAnimal(selectedAnimalId, shelter.id); setSelectedAnimalId(''); }
+    catch (error) { setError(error instanceof Error ? error.message : 'Could not reserve bed.'); }
+    finally { setBusy(false); }
   }
 
   return (
@@ -100,7 +106,7 @@ export function ShelterDetailDrawer({
             <dd className="text-[#F7F2E8] text-right">{shelter.neighborhood}</dd>
           </div>
           <div className="flex justify-between gap-3">
-            <dt className="text-white/55">Coordinates</dt>
+            <dt className="text-white/55">{shelter.approximateLocation ? 'Approximate area' : 'Coordinates'}</dt>
             <dd className="font-mono text-[11.5px] text-white/65 tabular-nums">
               {formatCoords(shelter.lat, shelter.lng)}
             </dd>
@@ -152,7 +158,7 @@ export function ShelterDetailDrawer({
         )}
 
         {/* Assign nearby animal */}
-        {openBeds > 0 && shelter.isAccepting && compatible.length > 0 && (
+        {canManage && openBeds > 0 && shelter.isAccepting && compatible.length > 0 && (
           <div className="pt-3 border-t border-white/10 space-y-2.5">
             <label
               htmlFor="assign-animal-select"
@@ -175,12 +181,13 @@ export function ShelterDetailDrawer({
             </select>
             <button
               type="button"
-              disabled={!selectedAnimalId}
+              disabled={!selectedAnimalId || busy}
               onClick={handleAssign}
               className="w-full py-2.5 px-4 text-[13px] font-bold bg-[#F5AD28] text-[#181A18] rounded-md hover:bg-[#E59D18] disabled:opacity-40 transition-colors"
             >
-              Assign shelter bed
+              {busy ? 'Reserving…' : 'Reserve shelter bed'}
             </button>
+            {error && <p role="alert" className="text-sm text-[#E86B5A]">{error}</p>}
           </div>
         )}
       </div>

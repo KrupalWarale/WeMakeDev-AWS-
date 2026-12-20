@@ -28,6 +28,8 @@ export interface CareUpdate {
 }
 
 export interface AnimalProfile {
+  reportId?: string;
+  activePlacementId?: string;
   id: string;
   code: string;
   name: string;
@@ -66,6 +68,7 @@ export type ShelterKind =
   | 'Garage Enclosure';
 
 export interface ShelterSpace {
+  approximateLocation?: boolean;
   id: string;
   code: string;
   name: string;
@@ -157,6 +160,8 @@ export interface RewardEntry {
 }
 
 export interface UserProfile {
+  rewardPoints?: number;
+  roles?: string[];
   id: string;
   name: string;
   city: CityId;

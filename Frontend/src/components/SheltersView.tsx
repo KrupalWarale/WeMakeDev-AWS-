@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Upload, ArrowUpRight, ShieldCheck } from 'lucide-react';
 import type { CityId, ShelterKind, ShelterSpace } from '../types';
-import { CITY_LIST, CITIES, PHOTOS } from '../data/seed';
+import { CITY_LIST, CITIES } from '../data/seed';
 import { formatCoords, getOpenBeds, validateShelterInput } from '../utils/ledger';
 import { MapPicker } from './MapPicker';
 import { FallbackImage } from './FallbackImage';
@@ -10,7 +10,7 @@ interface SheltersViewProps {
   shelters: ShelterSpace[];
   defaultHostName: string;
   defaultHostId: string;
-  onRegisterShelter: (shelter: ShelterSpace) => void;
+  onRegisterShelter: (shelter: ShelterSpace, file: File) => Promise<void>;
   onJumpToMap: (shelterId: string) => void;
 }
 
@@ -51,15 +51,17 @@ export function SheltersView({
   const [lng, setLng] = useState(77.211);
   const [totalCapacity, setTotalCapacity] = useState(3);
   const [acceptsSpecies, setAcceptsSpecies] = useState<('dog' | 'cat')[]>(['dog', 'cat']);
-  const [availableFrom, setAvailableFrom] = useState('2026-12-19');
-  const [availableUntil, setAvailableUntil] = useState('2027-02-28');
+  const [availableFrom, setAvailableFrom] = useState(new Date().toISOString().slice(0, 10));
+  const [availableUntil, setAvailableUntil] = useState(new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10));
   const [maxDurationDays, setMaxDurationDays] = useState(21);
   const [amenities, setAmenities] = useState<string[]>([
     'Raised wooden pallets',
     'Woollen blankets',
   ]);
   const [careSupportNote, setCareSupportNote] = useState('');
-  const [photoUrl, setPhotoUrl] = useState(PHOTOS.communityShelterVerandah);
+  const [photoUrl, setPhotoUrl] = useState('');
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [busy, setBusy] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   function handleCityChange(next: CityId) {
@@ -83,6 +85,7 @@ export function SheltersView({
   function handleFileUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
+    setPhotoFile(file);
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === 'string') {
@@ -92,8 +95,11 @@ export function SheltersView({
     reader.readAsDataURL(file);
   }
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (busy) return;
+    if (!photoFile) { setErrors({ submit: 'Upload a photograph of your shelter space.' }); return; }
+    if (addressHint.trim().length < 5) { setErrors({ submit: 'Enter a private shelter address (at least 5 characters).' }); return; }
     const validation = validateShelterInput({
       name,
       hostName,
@@ -136,10 +142,13 @@ export function SheltersView({
       amenities: amenities.length > 0 ? amenities : ['Dry sheltered corner'],
       careSupportNote: careSupportNote.trim(),
       isAccepting: true,
-      verified: true,
+      verified: false,
     };
 
-    onRegisterShelter(newShelter);
+    setBusy(true);
+    try { await onRegisterShelter(newShelter, photoFile); }
+    catch (error) { setErrors({ submit: error instanceof Error ? error.message : 'Could not register shelter.' }); return; }
+    finally { setBusy(false); }
     setName('');
     setNeighborhood('');
     setAddressHint('');
@@ -154,6 +163,7 @@ export function SheltersView({
 
   return (
     <main className="bg-[#0E1010] text-[#F7F2E8] min-h-[calc(100vh-56px)] pb-24 md:pb-14">
+      {errors.submit && <p role="alert" className="max-w-6xl mx-auto p-4 text-sm text-[#E86B5A]">{errors.submit}</p>}
       <div className="bg-[#161716] border-b border-white/10">
         <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-8 md:py-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div>
@@ -438,14 +448,15 @@ export function SheltersView({
                 <label className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[#F5AD28] hover:underline cursor-pointer">
                   <Upload className="w-4 h-4" />
                   <span>Upload shelter photo</span>
-                  <input type="file" accept="image/*" onChange={handleFileUpload} className="sr-only" />
+                  <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handleFileUpload} className="sr-only" />
                 </label>
 
                 <button
                   type="submit"
+                  disabled={busy}
                   className="px-6 py-2.5 text-[13.5px] font-bold bg-[#F5AD28] text-[#181A18] rounded-md hover:bg-[#E59D18] transition-colors"
                 >
-                  Register shelter
+                  {busy ? 'Uploading and saving…' : 'Register shelter'}
                 </button>
               </div>
             </div>

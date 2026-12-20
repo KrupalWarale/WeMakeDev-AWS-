@@ -15,6 +15,7 @@ import { ShelterDetailDrawer } from './ShelterDetailDrawer';
 import { FallbackImage } from './FallbackImage';
 
 interface MapViewProps {
+  currentUserId?: string;
   animals: AnimalProfile[];
   shelters: ShelterSpace[];
   filters: MapFilters;
@@ -27,9 +28,9 @@ interface MapViewProps {
   onOfferAssistance: (
     animalId: string,
     payload: { type: AssistanceType; note: string; shelterId?: string },
-  ) => void;
-  onAddCareUpdate: (animalId: string, payload: { note: string; tempC?: number }) => void;
-  onAssignAnimalToShelter: (animalId: string, shelterId: string) => void;
+  ) => Promise<void>;
+  onAddCareUpdate: (animalId: string, payload: { note: string; file?: File }) => Promise<void>;
+  onAssignAnimalToShelter: (animalId: string, shelterId: string) => Promise<void>;
   onOpenReport: () => void;
 }
 
@@ -47,6 +48,7 @@ export function MapView({
   onAddCareUpdate,
   onAssignAnimalToShelter,
   onOpenReport,
+  currentUserId,
 }: MapViewProps) {
   const [queueOpen, setQueueOpen] = useState(false);
   const [filtersExpanded, setFiltersExpanded] = useState(true);
@@ -332,7 +334,7 @@ export function MapView({
                     </span>
                   </div>
                   <p className="text-[11.5px] text-white/55 truncate">
-                    {animal.neighborhood} · {animal.nightTempC}°C night low
+                    {animal.neighborhood}{Number.isFinite(animal.nightTempC) ? ` · ${animal.nightTempC}°C estimated low` : ''}
                   </p>
                 </div>
               </button>
@@ -388,8 +390,9 @@ export function MapView({
       {/* Contextual Animal Drawer */}
       {selectedAnimal && (
         <AnimalDetailDrawer
+          key={selectedAnimal.id}
           animal={selectedAnimal}
-          nearbyShelters={shelters.filter((s) => s.city === selectedAnimal.city)}
+          nearbyShelters={shelters.filter((s) => s.city === selectedAnimal.city && s.hostUserId === currentUserId)}
           onClose={() => onSelectAnimal(null)}
           onDonate={onDonateForAnimal}
           onOfferAssistance={onOfferAssistance}
@@ -401,9 +404,11 @@ export function MapView({
       {/* Contextual Shelter Drawer */}
       {selectedShelter && (
         <ShelterDetailDrawer
+          key={selectedShelter.id}
+          canManage={selectedShelter.hostUserId === currentUserId}
           shelter={selectedShelter}
           unshelteredAnimals={animals.filter(
-            (a) => a.status !== 'sheltered' && a.city === selectedShelter.city,
+            (a) => a.status !== 'sheltered' && !a.activePlacementId && a.city === selectedShelter.city,
           )}
           residentAnimals={animals.filter((a) => a.shelterId === selectedShelter.id)}
           onClose={() => onSelectShelter(null)}

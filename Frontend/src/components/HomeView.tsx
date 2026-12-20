@@ -485,7 +485,7 @@ export function HomeView({
                 <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12.5px] font-mono text-white/85 tabular-nums">
                   <span className="inline-flex items-center gap-1 text-[#F5AD28]">
                     <ThermometerSnowflake className="w-3.5 h-3.5" />
-                    {spotlightAnimal.nightTempC}°C night low
+                    {Number.isFinite(spotlightAnimal.nightTempC) ? `${spotlightAnimal.nightTempC}°C estimated low` : 'Forecast not available'}
                   </span>
                   <span aria-hidden="true">·</span>
                   <span>{spotlightAnimal.neighborhood}</span>

@@ -2,6 +2,8 @@ import type { ViewId } from '../types';
 import { Sparkles, Map, PlusCircle, Home, HeartHandshake, User } from 'lucide-react';
 
 interface NavbarProps {
+  authenticated?: boolean;
+  unread?: number;
   activeView: ViewId;
   onNavigate: (view: ViewId) => void;
 }
@@ -23,7 +25,7 @@ const MOBILE_NAV: { id: ViewId; label: string; icon: typeof Map }[] = [
   { id: 'donate', label: 'Donate', icon: HeartHandshake },
 ];
 
-export function Navbar({ activeView, onNavigate }: NavbarProps) {
+export function Navbar({ activeView, onNavigate, authenticated = false, unread = 0 }: NavbarProps) {
   return (
     <>
       <header className="sticky top-0 z-40 h-14 bg-[#1C1D1C] border-b border-white/8">
@@ -79,7 +81,7 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
               }`}
             >
               <User className="w-3.5 h-3.5" strokeWidth={2.2} />
-              <span>Profile</span>
+              <span>{authenticated ? `Profile${unread ? ` (${unread})` : ''}` : 'Sign in'}</span>
             </button>
           </div>
         </div>
