@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Profile · WinterNest</title>
+  <link rel="stylesheet" href="/src/style.css">
+  <style>
+    :root { --clay: inset -8px -10px 18px rgba(0,0,0,.1), inset 8px 10px 16px rgba(255,255,255,.85), 0 18px 30px rgba(60,100,160,.25); }
+    .wrap { display: grid; gap: 28px; }
+    .card { background: #fff; border-radius: 40px; padding: 32px 36px; box-shadow: var(--clay); position: relative; }
+    .me2 { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
+    .av { width: 110px; height: 110px; border-radius: 50%; display: grid; place-items: center; font-size: 2.4rem; font-weight: 800; color: #fff; flex: none;
+      background: linear-gradient(160deg, #7db8ff, #2b6fd6); border: 7px solid #fff;
+      box-shadow: inset -8px -10px 18px rgba(0,0,0,.2), inset 8px 10px 16px rgba(255,255,255,.4), 0 16px 26px rgba(60,100,160,.3); }
+    .me2 .tx h2 { margin: 0; font-size: 1.9rem; } .me2 .tx p { margin: 4px 0 0; }
+    .badges { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .bd { font-size: .78rem; font-weight: 800; padding: 6px 14px; border-radius: 16px; background: #d9f5e6; color: #1f9d55; display: inline-flex; gap: 6px; align-items: center; }
+    .bd.off { background: #eef2f8; color: var(--mut); }
+    .peek { position: absolute; right: 36px; top: -52px; width: 140px; pointer-events: none; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 28px; }
+    .stat { background: var(--bg); border-radius: 26px; padding: 16px; text-align: center; box-shadow: inset 4px 5px 10px rgba(0,0,0,.08); }
+    .stat b { display: block; font-size: 2rem; color: var(--ink); line-height: 1.1; }
+    .stat span { color: var(--mut); font-weight: 700; font-size: .85rem; display: inline-flex; align-items: center; gap: 6px; }
+    .wh { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .wh h3 { margin: 0; font-size: 1.4rem; }
+    .cok { font-size: .8rem; font-weight: 800; padding: 6px 14px; border-radius: 14px; background: #d9f5e6; color: #1f9d55; } .cok.bad { background: #ffe1e5; color: #ff5a6e; }
+    .wgrid { display: grid; grid-template-columns: 1fr 1.3fr; gap: 30px; align-items: start; }
+    .coin { border-radius: 30px; padding: 24px 26px; color: #fff; background: linear-gradient(150deg, #5aa7ff, #1f5fc4); box-shadow: inset -8px -10px 18px rgba(0,0,0,.2), inset 8px 10px 16px rgba(255,255,255,.3), 0 18px 28px rgba(43,111,214,.35); }
+    .coin small { opacity: .85; font-weight: 700; } .coin .n { font-size: 3.2rem; font-weight: 800; line-height: 1.1; } .coin .n em { font-style: normal; font-size: 1.1rem; opacity: .9; }
+    .ad { margin-top: 16px; display: flex; align-items: center; gap: 10px; font-family: Consolas, monospace; font-weight: 700; font-size: .85rem; background: rgba(255,255,255,.18); border-radius: 18px; padding: 8px 8px 8px 14px; }
+    .ad button { margin-left: auto; border: 0; cursor: pointer; width: 32px; height: 32px; border-radius: 50%; background: #fff; color: #2b6fd6; display: grid; place-items: center; } .ad button.ok { background: #2bb673; color: #fff; }
+    .add { margin-top: 12px; border: 0; cursor: pointer; font: inherit; font-weight: 800; padding: 9px 18px; border-radius: 20px; background: #fff; color: #2b6fd6; box-shadow: 0 6px 14px rgba(0,0,0,.2); }
+    .wnote { color: var(--mut); font-size: .82rem; margin: 12px 4px 0; }
+    .wgrid h4 { margin: 0 0 10px; }
+    .hist { display: grid; gap: 8px; max-height: 260px; overflow: auto; padding: 2px 4px 6px 2px; }
+    .hrow { display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-radius: 20px; background: var(--bg); }
+    .hrow .hi { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: #d9f5e6; color: #1f9d55; flex: none; }
+    .hrow.out .hi { background: #ffe1e5; color: #ff5a6e; }
+    .hrow .ht { flex: 1; font-weight: 700; font-size: .9rem; line-height: 1.2; } .hrow .ht small { display: block; color: var(--mut); font-weight: 600; }
+    .hrow b { color: #1f9d55; } .hrow.out b { color: #ff5a6e; }
+    .wlinks { margin-top: 22px; display: flex; gap: 12px; flex-wrap: wrap; } .wlinks .btn { margin: 0; }
+    .blocks { margin-top: 18px; } .blocks summary { cursor: pointer; font-weight: 700; color: var(--a); }
+    .blk { font-family: Consolas, monospace; font-size: .78rem; margin-top: 8px; padding: 10px 14px; border-radius: 16px; background: var(--bg); color: var(--ink); word-break: break-all; } .blk b { color: var(--a); }
+    .rq { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-radius: 20px; background: var(--bg); margin-bottom: 8px; font-weight: 700; } .rq small { color: var(--mut); font-weight: 600; margin-left: auto; }
+    @media (max-width: 800px) { .wgrid { grid-template-columns: 1fr; } .stats { grid-template-columns: 1fr 1fr; } .peek { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="sn"></div>
+  <header>
+    <b><a class="logo" href="index.html"><i data-i="snow" data-s="18"></i> WinterNest</a></b>
+    <nav><a href="index.html">Home</a><a href="map.html">Map</a><a href="report.html">Report</a><a href="providers.html">Provide</a><a href="dashboard.html">Dashboard</a><a href="records.html">Records</a><a href="heroes.html">Heroes</a><a class="me on" href="profile.html" aria-label="Profile"><i data-i="person" data-s="20"></i></a></nav>
+  </header>
+
+  <section class="page">
+    <div class="wrap">
+      <div class="card">
+        <img class="peek" src="/images/Sleeping%20Dog%20Under%20Snowy%20Doghouse.png" alt="">
+        <div class="me2">
+          <div class="av" id="av"><i data-i="person" data-s="52"></i></div>
+          <div class="tx"><h2 id="nm">WinterNest member</h2><p id="ct"></p><div class="badges" id="badges"></div></div>
+        </div>
+        <div class="stats">
+          <div class="stat"><b id="sr">0</b><span><i data-i="alert" data-s="16"></i>Reports</span></div>
+          <div class="stat"><b id="so">0</b><span><i data-i="home" data-s="16"></i>Offers</span></div>
+          <div class="stat"><b id="ss">0</b><span><i data-i="heart" data-s="16"></i>Sheltered</span></div>
+          
+        </div>
+      </div>
+
+      <div class="card" id="wallet">
+        <div class="wh"><h3>Wallet</h3><span class="cok" id="cok">Checking chain…</span></div>
+        <div class="wgrid">
+          <div>
+            <div class="coin"><small>Balance</small><div class="n"><span id="bal">0</span> <em>WNT</em></div><button class="add" type="button" id="addm">+ Add money</button>
+              <div class="ad"><span id="addr">…</span><button type="button" id="cp" aria-label="Copy address"><i data-i="link" data-s="16"></i></button></div></div>
+            <p class="wnote">Demo coins, earned by helping animals. Not real money.</p>
+          </div>
+          <div><h4>Activity</h4><div class="hist" id="hist"></div></div>
+        </div>
+        <div class="wlinks"><button class="btn p" type="button" id="rf" style="border:0;cursor:pointer;font:inherit;font-weight:700">Raise fund</button><a class="btn" href="heroes.html">Our heroes</a></div>
+        <details class="blocks"><summary>Blocks on the chain</summary><div id="blocks"></div></details>
+      </div>
+
+    </div>
+  </section>
+
+  <div class="dn" id="dn"><div class="dbox"><button class="dx" type="button" data-dx aria-label="Close"><i data-i="close" data-s="18"></i></button>
+    <h3>Add money</h3><p>Top up your demo wallet.</p>
+    <div class="damts"><button type="button" data-a="10">10</button><button type="button" data-a="25" class="on">25</button><button type="button" data-a="50">50</button><button type="button" data-a="100">100</button></div>
+    <button class="btn p" id="dgo" type="button">Add <span id="dv">25</span> WNT</button><span class="dm" id="dm"></span></div></div>
+  <style>.dn { position: fixed; inset: 0; z-index: 3000; background: rgba(20,40,75,.45); display: none; place-items: center; padding: 20px; backdrop-filter: blur(3px); }
+    .dn.show { display: grid; }
+    .dbox { position: relative; width: min(380px, 100%); background: #fff; border-radius: 40px; padding: 32px 30px 30px; text-align: center; display: grid; gap: 12px; justify-items: center;
+      box-shadow: inset -8px -10px 18px rgba(0,0,0,.1), inset 8px 10px 16px rgba(255,255,255,.85), 0 24px 40px rgba(20,40,75,.35); }
+    .dbox h3 { margin: 0; font-size: 1.35rem; color: #14284b; } .dbox p { margin: 0; font-size: .9rem; }
+    .dic { width: 70px; height: 70px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: linear-gradient(160deg, #ff8b9a, #ff5a6e); box-shadow: inset -6px -8px 12px rgba(0,0,0,.2), inset 6px 8px 10px rgba(255,255,255,.4), 0 12px 20px rgba(255,90,110,.35); }
+    .dx { position: absolute; top: 16px; right: 16px; width: 38px; height: 38px; border: 0; border-radius: 50%; cursor: pointer; background: #eaf3ff; color: #14284b; display: grid; place-items: center; }
+    .damts { display: flex; gap: 10px; margin: 6px 0; }
+    .damts button { border: 0; cursor: pointer; font: inherit; font-weight: 800; width: 62px; height: 46px; border-radius: 22px; background: #eaf3ff; color: #2b6fd6; box-shadow: inset 3px 4px 8px rgba(0,0,0,.1); }
+    .damts button.on { background: #4b9bff; color: #fff; box-shadow: inset -2px -3px 6px rgba(0,0,0,.2), inset 2px 3px 6px rgba(255,255,255,.4); }
+    .dbox .btn { margin: 0; border: 0; cursor: pointer; font: inherit; font-weight: 700; }
+    .dm { font-weight: 700; font-size: .88rem; min-height: 1.2em; } .dm.ok { color: #1f9d55; } .dm.err { color: #ff5a6e; }</style>
+  <div class="dn" id="fdn"><div class="dbox fbox"><button class="dx" type="button" data-dx aria-label="Close"><i data-i="close" data-s="18"></i></button>
+    <h3>Start a fundraiser</h3><p>Tell people what the money is for.</p>
+    <input id="ft" placeholder="Title, e.g. Surgery for Moti">
+    <select id="fs"><option>Vet treatment</option><option>Food</option><option>Medicine</option><option>Vaccination</option><option>Shelter repair</option><option>Transport</option></select>
+    <div class="r2"><input id="fp" placeholder="Pet name (optional)"><input id="fg" type="number" min="1" placeholder="Amount needed"></div>
+    <textarea id="fd" placeholder="What is needed and why"></textarea>
+    <label class="agree"><input type="checkbox" id="fa"> The money is for a real animal and will be used as stated.</label>
+    <button class="btn p" id="fgo" type="button">Create fundraiser</button><span class="dm" id="fm"></span></div></div>
+  <style>.fbox { text-align: left; justify-items: stretch; width: min(440px, 100%); } .fbox h3, .fbox > p { text-align: left; }
+    .fbox input, .fbox select, .fbox textarea { width: 100%; font: inherit; color: var(--ink); background: #fff; border: 0; border-radius: 22px; padding: 13px 18px; box-shadow: inset 4px 5px 10px rgba(0,0,0,.15); max-width: none; }
+    .fbox textarea { min-height: 76px; resize: vertical; } .r2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .agree { display: flex; gap: 10px; align-items: center; font-size: .85rem; font-weight: 600; } .agree input { width: auto; box-shadow: none; }
+    .fbox .btn { justify-self: start; }</style>
+  <script type="module" src="/src/pages/profile.js"></script>
+</body>
+</html>

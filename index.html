@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>WinterNest · Winter Shelter</title>
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+  <div class="sn"></div>
+
+  <header>
+    <b><i data-i="snow" data-s="18"></i> WinterNest</b>
+    <nav><a href="#home" class="on">Home</a><a href="map.html">Map</a><a href="report.html">Report</a><a href="providers.html">Provide</a><a href="dashboard.html">Dashboard</a><a href="records.html">Records</a><a href="heroes.html">Heroes</a><a class="me" href="profile.html" aria-label="Profile"><i data-i="person" data-s="20"></i></a></nav>
+  </header>
+
+  <section id="home" class="hero">
+    <div class="txt">
+      <span class="tag">WINTER SHELTER · NOT ADOPTION</span>
+      <h1>Find shelter.</h1>
+      <h4>Provide a warm night</h4>
+      <p>Safe, heated shelter for street animals through the coldest nights. We give a place to rest, never adoption. Spotted an animal in the cold? Report it and we will send help.</p>
+      <a class="btn p" href="#" data-donate>Donate a night</a><a class="btn" href="#visit">Visit us</a><a class="btn" href="report.html">Report an animal</a>
+    </div>
+    <div class="stage">
+      <div class="blob hb"></div>
+      <span class="bigword">WARM</span>
+      <img class="art art-hero" src="/images/Cozy%20Rescue%20Volunteer%20and%20Shivering%20Dog.png" alt="Volunteer in a green beanie comforting a shivering dog wrapped in a blanket">
+      <span class="chip c1"><i data-i="snow" data-s="16"></i> 4°C tonight</span>
+    </div>
+  </section>
+
+  <section id="about" class="two">
+    <div class="stage">
+      <div class="blob ab"></div>
+      <span class="bigword">COZY</span>
+      <img class="art art-house" src="/images/Sleeping%20Dog%20Under%20Snowy%20Doghouse.png" alt="Dog sleeping under a green blanket next to a snowy doghouse and lantern">
+      <span class="chip c3"><b>120</b> warm beds tonight</span>
+    </div>
+    <div>
+      <h2>Be an angel for the cold</h2>
+      <p>Every winter night our volunteers open the doors, light the heaters and share hot meals. Sponsor a bed or come and help.</p>
+      <a class="btn p" href="#" data-donate>Donate</a><a class="btn" href="#visit">Visit</a>
+    </div>
+  </section>
+
+  <section id="guests" class="gs">
+    <h2>Our guests tonight</h2>
+    <p class="sub">Warm beds, hot food and care for every visitor.</p>
+    <div class="pets">
+      <div>
+        <div class="pc">
+          <img src="/images/guest-landon.png" alt="Landon" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1598780814051-0f81d8da4001?w=700&q=70&auto=format&fit=crop'">
+        </div>
+        <em>Landon</em>
+      </div>
+      <div>
+        <div class="pc">
+          <img src="/images/guest-betty.png" alt="Betty" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1656557039832-28aa0104605e?w=700&q=70&auto=format&fit=crop'">
+        </div>
+        <em>Betty</em>
+      </div>
+      <div>
+        <div class="pc">
+          <img src="/images/guest-bubble.png" alt="Bubble" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1607317846181-ff64110c914b?w=700&q=70&auto=format&fit=crop'">
+        </div>
+        <em>Bubble</em>
+      </div>
+    </div>
+    <a class="btn p" href="heroes.html" style="margin-top:34px">Meet our heroes</a>
+  </section>
+
+  <section id="provider" class="two prov">
+    <div>
+      <h2>Be a shelter provider</h2>
+      <p>Anyone with a little space can be a provider: a doorstep, garage, yard or shopfront. Host a warm kennel on the coldest nights. We bring the beds and blankets and list you on our map.</p>
+      <ul class="steps">
+        <li><b>1</b>Host a kennel at your door</li>
+        <li><b>2</b>We supply bedding &amp; blankets</li>
+        <li><b>3</b>Get listed on our shelter map</li>
+      </ul>
+      <a class="btn p" href="providers.html">Become a provider</a>
+    </div>
+    <div class="stage">
+      <div class="blob pv"></div>
+      <span class="bigword">HOST</span>
+      <img class="art art-shop" src="/images/shopfront-cutout.png" alt="Snowy shopfront with three kennels and a smiling shop owner">
+      <span class="chip c3"><b>3</b> kennels ready</span>
+    </div>
+  </section>
+
+  <section id="report" class="join rb">
+    <img class="pup" src="/images/Shivering%20Snowy%20Puppy.png" alt="A shivering puppy curled up in the snow">
+    <div>
+      <span class="tag">SEE SOMETHING? SAY SOMETHING</span>
+      <h2>Spotted an animal in the cold?</h2>
+      <p>If you see a stray animal who needs shelter tonight, report it. Tell us where and what you saw, and a volunteer will head out.</p>
+      <a class="btn p" href="report.html">Report now</a>
+    </div>
+  </section>
+
+  <section id="join" class="join">
+    <div>
+      <h2>Interested?</h2>
+      <h3>Sign up!</h3>
+      <p>Volunteer, sponsor a bed or tell us about an animal in the cold. We will reach out.</p>
+      <img class="cutin" src="/images/Cozy%20Snowy%20Dog%20Tube%20Shelter.png" alt="Two dogs beside a snowy tube shelter with a plaid bed">
+    </div>
+    <div class="blob fb">
+      <input id="su-name" placeholder="Name">
+      <input id="su-sur" placeholder="Surname">
+      <input id="su-city" placeholder="City">
+      <input id="su-phone" placeholder="Phone number">
+      <input type="hidden" id="lat" name="lat">
+      <input type="hidden" id="lng" name="lng">
+      <div class="seg" id="seg" role="group" aria-label="I want to join as (choose any)">
+        <button type="button" class="on" aria-pressed="true" data-role="volunteer">Volunteer</button>
+        <button type="button" aria-pressed="false" data-role="provider">Provider</button>
+        <button type="button" aria-pressed="false" data-role="reporter">Reporter</button>
+      </div>
+      <a href="#" id="submit"><u>Submit</u></a>
+    </div>
+  </section>
+
+  <section id="visit" class="two vis">
+    <div>
+      <h2>Want to volunteer?</h2>
+      <p class="near">Walk the paw-pin route with us: evening volunteers deliver blankets, hot tea and check on the kennels around Birch Creek.</p>
+      <div class="addr">
+        <svg width="30" height="38" viewBox="0 0 30 38">
+          <path d="M15 0a15 15 0 0 0-15 15c0 11 15 23 15 23s15-12 15-23A15 15 0 0 0 15 0Z" fill="#2b6fd6"/>
+          <circle cx="15" cy="15" r="6" fill="#fff"/>
+        </svg>
+        <span>Meet us at<br>3918 Veltri Drive, Birch Creek, Alaska 99740</span>
+      </div>
+      <p>Shifts start every evening from 5 pm. No experience needed, just warm boots. Bring a blanket if you can and we will bring the tea.</p>
+      <a class="btn p" href="#join" data-role="volunteer">Join as volunteer</a><a class="btn" href="#">Call us</a>
+    </div>
+    <div class="stage">
+      <div class="blob vb"></div>
+      <img class="art art-map" src="/images/Paw%20Pins%20on%20a%20Snowy%20Map.png" alt="Person walking two dogs in the snow past a map with paw pins">
+    </div>
+  </section>
+
+  <footer>
+    <img class="foot-art" src="/images/Sleeping%20Dog%20Under%20Snowy%20Doghouse.png" alt="">
+    <nav class="fn">
+      <a href="#home">Home</a>
+      <a href="#about">About</a>
+      <a href="providers.html">Provider</a>
+      <a href="#join">Sign up</a>
+      <a href="#visit">Contact</a>
+    </nav>
+    <div>
+      <h2>Save a life.</h2>
+      <b><i data-i="snow" data-s="18"></i> WinterNest</b><br>
+      <a class="btn p" href="#join" data-role="volunteer">Volunteer</a><a class="btn" href="providers.html">Be a provider</a>
+    </div>
+    <small>© 2026 WinterNest</small>
+  </footer>
+  <script type="module" src="/src/pages/index.js"></script>
+  <div class="dn" id="dn">
+    <div class="dbox">
+      <button class="dx" type="button" data-dx aria-label="Close"><i data-i="close" data-s="18"></i></button>
+      <div class="dic"><i data-i="heart" data-s="34"></i></div>
+      <h3>Donate to the winter fund</h3>
+      <p>One shared wallet. It pays verified animal fundraisers automatically.</p>
+      <div class="damts"><button type="button" data-a="5">5</button><button type="button" data-a="10" class="on">10</button><button type="button" data-a="25">25</button><button type="button" data-a="50">50</button></div>
+      <button class="btn p" id="dgo" type="button">Donate <span id="dv">10</span> WNT</button>
+      <span class="dm" id="dm"></span>
+    </div>
+  </div>
+  <style>
+    .dn { position: fixed; inset: 0; z-index: 3000; background: rgba(20,40,75,.45); display: none; place-items: center; padding: 20px; backdrop-filter: blur(3px); }
+    .dn.show { display: grid; }
+    .dbox { position: relative; width: min(380px, 100%); background: #fff; border-radius: 40px; padding: 32px 30px 30px; text-align: center; display: grid; gap: 12px; justify-items: center;
+      box-shadow: inset -8px -10px 18px rgba(0,0,0,.1), inset 8px 10px 16px rgba(255,255,255,.85), 0 24px 40px rgba(20,40,75,.35); }
+    .dbox h3 { margin: 0; font-size: 1.35rem; color: #14284b; } .dbox p { margin: 0; font-size: .9rem; }
+    .dic { width: 70px; height: 70px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: linear-gradient(160deg, #ff8b9a, #ff5a6e); box-shadow: inset -6px -8px 12px rgba(0,0,0,.2), inset 6px 8px 10px rgba(255,255,255,.4), 0 12px 20px rgba(255,90,110,.35); }
+    .dx { position: absolute; top: 16px; right: 16px; width: 38px; height: 38px; border: 0; border-radius: 50%; cursor: pointer; background: #eaf3ff; color: #14284b; display: grid; place-items: center; }
+    .damts { display: flex; gap: 10px; margin: 6px 0; }
+    .damts button { border: 0; cursor: pointer; font: inherit; font-weight: 800; width: 62px; height: 46px; border-radius: 22px; background: #eaf3ff; color: #2b6fd6; box-shadow: inset 3px 4px 8px rgba(0,0,0,.1); }
+    .damts button.on { background: #4b9bff; color: #fff; box-shadow: inset -2px -3px 6px rgba(0,0,0,.2), inset 2px 3px 6px rgba(255,255,255,.4); }
+    .dbox .btn { margin: 0; border: 0; cursor: pointer; font: inherit; font-weight: 700; }
+    .dm { font-weight: 700; font-size: .88rem; min-height: 1.2em; } .dm.ok { color: #1f9d55; } .dm.err { color: #ff5a6e; }
+  </style>
+</body>
+</html>

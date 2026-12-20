@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Dashboard · WinterNest</title>
+  <link rel="stylesheet" href="/src/style.css">
+  <style>
+    :root { --clay: inset -8px -10px 18px rgba(0,0,0,.1), inset 8px 10px 16px rgba(255,255,255,.85), 0 18px 30px rgba(60,100,160,.25); }
+    html, body { height: 100%; }
+    .page { padding: 14px 36px 20px; }
+    /* whole dashboard fits one screen */
+    .dash { height: calc(100vh - 140px); min-height: 560px; display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: 18px; }
+    .top { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .top h2 { margin: 0; font-size: 1.9rem; }
+    .top .lead { margin: 2px 0 0; font-size: .92rem; }
+    .temp { font-size: 1.2rem; padding: 10px 22px; }
+    .temp b { color: var(--a); font-size: 1.5rem; }
+    .peek { position: absolute; right: 190px; top: -20px; width: 120px; pointer-events: none; filter: drop-shadow(0 10px 8px rgba(20,50,100,.3)); }
+    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+    .tile { background: #fff; border-radius: 30px; padding: 14px 18px; box-shadow: var(--clay); display: flex; align-items: center; gap: 16px; }
+    .tile .n { font-size: 2.2rem; font-weight: 800; color: var(--ink); line-height: 1; }
+    .tile small { display: block; color: var(--mut); font-weight: 700; font-size: .85rem; margin-top: 4px; }
+    .tile .ic { width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: #4b9bff; flex: none;
+      box-shadow: inset -4px -5px 9px rgba(0,0,0,.2), inset 4px 5px 8px rgba(255,255,255,.45); }
+    .tile.dark { background: var(--navy); }
+    .tile.dark .n { color: #fff; } .tile.dark small { color: #b9cde8; } .tile.dark .ic { background: #8fc2ff; color: var(--navy); }
+    .tile.alert .ic { background: #ff5a6e; } .tile.alert .n { color: #ff5a6e; }
+    .ring { --p: 0; width: 68px; height: 68px; border-radius: 50%; display: grid; place-items: center; flex: none;
+      background: conic-gradient(#4b9bff calc(var(--p) * 1%), #dcecff 0); box-shadow: inset 4px 5px 10px rgba(0,0,0,.12); }
+    .ring span { width: 48px; height: 48px; border-radius: 50%; background: #fff; display: grid; place-items: center; color: var(--a); box-shadow: 0 3px 8px rgba(60,100,160,.2); }
+    .row2 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; min-height: 0; }
+    .card { background: #fff; border-radius: 30px; padding: 20px 26px; box-shadow: var(--clay); display: flex; flex-direction: column; min-height: 0; }
+    .card h3 { margin: 0 0 10px; font-size: 1.05rem; display: flex; align-items: center; justify-content: space-between; }
+    .card h3 small { font-weight: 700; color: var(--mut); font-size: .8rem; display: inline-flex; align-items: center; gap: 6px; }
+    .card h3 small i { width: 10px; height: 10px; border-radius: 50%; background: #4b9bff; display: inline-block; }
+    .bars { flex: 1; min-height: 0; display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; }
+    .bar { flex: 1; display: grid; justify-items: center; gap: 6px; align-content: end; font-weight: 700; font-size: .85rem; color: var(--mut); position: relative; }
+    .bar em { font-style: normal; font-size: .78rem; color: var(--ink); }
+    .bar i { width: 100%; max-width: 54px; height: 0; border-radius: 16px 16px 8px 8px; background: #bcdcff; transition: height 1s cubic-bezier(.2,.9,.3,1);
+      box-shadow: inset -4px -5px 9px rgba(0,0,0,.1), inset 4px 5px 8px rgba(255,255,255,.7); }
+    .bi { display: grid; justify-items: center; align-content: end; width: 100%; }
+    .bar.now i { background: #4b9bff; } .bar.now { color: var(--a); }
+    .list { display: grid; gap: 10px; overflow: auto; flex: 1; min-height: 0; align-content: start; }
+    .item { display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-radius: 22px; background: var(--bg); box-shadow: inset 4px 5px 10px rgba(0,0,0,.08); }
+    .item .ic { width: 38px; height: 38px; border-radius: 50%; background: #fff; display: grid; place-items: center; color: var(--a); box-shadow: 0 3px 8px rgba(60,100,160,.2); flex: none; }
+    .item .t { flex: 1; font-weight: 700; line-height: 1.2; }
+    .item .t small { display: block; color: var(--mut); font-weight: 600; font-size: .8rem; }
+    .st { font-size: .75rem; font-weight: 800; padding: 4px 10px; border-radius: 12px; color: #fff; }
+    .st.open { background: #ff5a6e; } .st.done { background: #2bb673; }
+    .more { margin-top: 10px; align-self: center; font-weight: 700; color: var(--a); text-decoration: none; display: inline-flex; gap: 6px; align-items: center; }
+    @media (max-width: 900px) { .dash { height: auto; } .grid { grid-template-columns: repeat(2, 1fr); } .row2 { grid-template-columns: 1fr; } .bars { height: 220px; flex: none; } .peek { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="sn"></div>
+  <header>
+    <b><a class="logo" href="index.html"><i data-i="snow" data-s="18"></i> WinterNest</a></b>
+    <nav><a href="index.html">Home</a><a href="map.html">Map</a><a href="report.html">Report</a><a href="providers.html">Provide</a><a href="dashboard.html" class="on">Dashboard</a><a href="records.html">Records</a><a href="heroes.html">Heroes</a><a class="me" href="profile.html" aria-label="Profile"><i data-i="person" data-s="20"></i></a></nav>
+  </header>
+
+  <section class="page">
+    <div class="dash">
+      <div class="top">
+        <div>
+          <h2>Tonight</h2>
+          <p class="lead">Beds, shelters, volunteers and open reports at a glance.</p>
+        </div>
+        <img class="peek" src="/images/Sleeping%20Dog%20Under%20Snowy%20Doghouse.png" alt="">
+        <span class="pill temp"><i data-i="snow" data-s="26"></i> <b>4°C</b></span>
+      </div>
+
+      <!-- sample numbers; shelters, volunteers and reports follow the live tracker -->
+      <div class="grid">
+        <div class="tile"><div class="ring" id="ring"><span><i data-i="bed" data-s="24"></i></span></div><div><div class="n"><span data-n="94">0</span>/120</div><small>Beds taken</small></div></div>
+        <div class="tile"><div class="ic"><i data-i="home" data-s="28"></i></div><div><div class="n" data-k="shelters" data-n="23">0</div><small>Shelters</small></div></div>
+        <div class="tile dark"><div class="ic"><i data-i="heart" data-s="28"></i></div><div><div class="n" data-k="volunteers" data-n="18">0</div><small>Volunteers on shift</small></div></div>
+        <div class="tile alert"><div class="ic"><i data-i="alert" data-s="28"></i></div><div><div class="n" data-k="reports" data-n="7">0</div><small>Reports</small></div></div>
+      </div>
+
+      <div class="row2">
+        <div class="card">
+          <h3>Beds filled this week <small><i></i>Today</small></h3>
+          <div class="bars" id="bars">
+            <div class="bar" data-h="55"><em>66</em><span class="bi"><i></i></span>Mon</div>
+            <div class="bar" data-h="62"><em>74</em><span class="bi"><i></i></span>Tue</div>
+            <div class="bar" data-h="70"><em>84</em><span class="bi"><i></i></span>Wed</div>
+            <div class="bar" data-h="64"><em>77</em><span class="bi"><i></i></span>Thu</div>
+            <div class="bar" data-h="82"><em>98</em><span class="bi"><i></i></span>Fri</div>
+            <div class="bar" data-h="90"><em>108</em><span class="bi"><i></i></span>Sat</div>
+            <div class="bar now" data-h="78"><em>94</em><span class="bi"><i></i></span>Sun</div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Recent reports</h3>
+          <div class="list" id="list"></div>
+          <a class="more" href="records.html">All records <i data-i="plus" data-s="14"></i></a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <script type="module" src="/src/pages/dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Report · WinterNest</title>
+  <link rel="stylesheet" href="/src/style.css">
+  <style>
+    .rp { margin: 30px auto 70px; padding: 50px 44px; align-items: center; }
+    .rp .pup { width: 120%; max-width: none; margin: -20px 0 -20px -50px; display: block;
+      -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 60%, transparent 100%);
+      mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 60%, transparent 100%); }
+    .rp .fb { gap: 18px; padding: 44px 34px; }
+    .who { display: flex; gap: 12px; }
+    .who button {
+      width: 112px; height: 112px; border: 0; border-radius: 30px; cursor: pointer; background: #fff;
+      font-size: 2.8rem; display: grid; place-items: center; gap: 0; color: var(--mut); font-weight: 700;
+      box-shadow: inset -8px -10px 18px rgba(0,0,0,.1), inset 8px 10px 16px rgba(255,255,255,.85), 0 14px 22px rgba(60,100,160,.22);
+      transition: transform .15s;
+    }
+    .who button span { font-size: .85rem; margin-top: 0; }
+    .who button { gap: 6px; align-content: center; }
+    .lvl button { display: inline-flex; align-items: center; gap: 2px; }
+    .snap { color: var(--mut); }
+    .who button.on { background: #4b9bff; color: #fff; transform: translateY(-4px); }
+    .lvl button { font-size: .85rem; padding: 9px 14px; }
+    .rp .fb h3 { color: var(--ink); font-weight: 800; margin: 0; }
+    .lvl button.on[data-l="2"] { background: #ff9a3c; }
+    .lvl button.on[data-l="3"] { background: #ff5a6e; }
+    .snap {
+      width: 84px; height: 84px; border-radius: 50%; border: 0; cursor: pointer; background: #fff;
+      font-size: 2rem; display: grid; place-items: center; overflow: hidden; position: relative;
+      box-shadow: inset 4px 5px 10px rgba(0,0,0,.15);
+    }
+    .snap img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .row { display: flex; align-items: center; gap: 16px; }
+    .loc { padding: 8px 14px; font-size: .85rem; }
+    .loc.ok { color: #1f9d55; }
+    .done { text-align: center; display: none; }
+    .done .tick {
+      width: 120px; height: 120px; margin: 0 auto 18px; border-radius: 50%; background: #4b9bff; color: #fff;
+      font-size: 3.6rem; display: grid; place-items: center;
+      box-shadow: inset -8px -10px 18px rgba(0,0,0,.2), inset 8px 10px 16px rgba(255,255,255,.4), 0 18px 30px rgba(60,100,160,.35);
+    }
+    .sent .form { display: none; }
+    .sent .done { display: block; }
+    @media (max-width: 780px) { .rp .pup { width: 100%; margin-left: 0; } .who button { width: 96px; height: 96px; } }
+  </style>
+</head>
+<body>
+  <div class="sn"></div>
+  <header>
+    <b><a class="logo" href="index.html"><i data-i="snow" data-s="18"></i> WinterNest</a></b>
+    <nav><a href="index.html">Home</a><a href="map.html">Map</a><a href="report.html" class="on">Report</a><a href="providers.html">Provide</a><a href="dashboard.html">Dashboard</a><a href="records.html">Records</a><a href="heroes.html">Heroes</a><a class="me" href="profile.html" aria-label="Profile"><i data-i="person" data-s="20"></i></a></nav>
+  </header>
+
+  <section class="join rp" id="rp">
+    <img class="pup" src="/images/Shivering%20Snowy%20Puppy.png" alt="A shivering puppy curled up in the snow">
+    <div class="blob fb" id="card">
+      <form class="form" id="f" style="display:grid;gap:14px;justify-items:center">
+        <h3 style="margin:0">Report</h3>
+        <div class="lbl">Which animal needs help?</div>
+        <div class="who" id="who">
+          <button type="button" class="on" data-v="dog" aria-label="Dog"><i data-i="paw" data-s="40"></i><span>Dog</span></button>
+          <button type="button" data-v="cat" aria-label="Cat"><i data-i="paw" data-s="40"></i><span>Cat</span></button>
+          <button type="button" data-v="other" aria-label="Other animal"><i data-i="paw" data-s="40"></i><span>Other</span></button>
+        </div>
+        <div class="lbl">How cold is it for them?</div>
+        <div class="seg lvl" id="lvl" role="group" aria-label="How cold">
+          <button type="button" class="on" data-l="1" aria-label="Cold"><i data-i="snow" data-s="20"></i>&nbsp;Cold</button>
+          <button type="button" data-l="2" aria-label="Freezing"><i data-i="snow" data-s="20"></i><i data-i="snow" data-s="20"></i>&nbsp;Freezing</button>
+          <button type="button" data-l="3" aria-label="Urgent"><i data-i="alert" data-s="20"></i>&nbsp;Urgent</button>
+        </div>
+        <div class="row">
+          <label class="snap" id="snap" aria-label="Add photo" title="Add a photo"><i data-i="camera" data-s="34"></i><input id="photo" type="file" accept="image/*" capture="environment" hidden></label>
+          <span class="pill loc" id="loc" aria-label="Location"><i data-i="pin" data-s="18"></i> Finding location…</span>
+        </div>
+        <input id="pname" placeholder="Animal name or colour (optional)" style="max-width:300px">
+        <input id="pnote" placeholder="Notes: where exactly, condition (optional)" style="max-width:300px">
+        <input type="hidden" id="lat"><input type="hidden" id="lng">
+        <button class="btn p" type="submit" style="border:0;cursor:pointer;margin:6px 0 0;font:inherit;font-weight:700">Send report</button>
+      </form>
+      <div class="done">
+        <div class="tick"><i data-i="check" data-s="64"></i></div>
+        <h3 style="margin:0 0 4px">Report sent</h3>
+        <p style="margin:0 0 12px">Thank you. A volunteer will head out to help the animal.</p>
+        <a class="btn p" href="records.html" style="margin:0 8px">View records</a><a class="btn" href="index.html" style="margin:0 8px">Home</a>
+      </div>
+    </div>
+  </section>
+  <script type="module" src="/src/pages/report.js"></script>
+</body>
+</html>
