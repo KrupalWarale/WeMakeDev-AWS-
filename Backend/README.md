@@ -48,7 +48,9 @@ Register or log in to obtain a token, then send `Authorization: Bearer <token>`.
 | GET | `/media/:id/url` | Public animal image URL or temporary evidence URL for the owner / reviewer. |
 | POST | `/reports` | Create a rescue report and optionally reference an existing `animalId`. |
 | GET | `/reports` | Public open reports; optional `lat`, `lng`, and `radius` in meters. |
+| GET | `/animals` | Public paginated animal catalog, including animals already in care, their latest reports, and public photographs. |
 | GET | `/animals/:id` | Public animal identity, report history, placement dates, and verified care notes. |
+| POST | `/reports/:id/assistance` | Authenticated food / blanket, veterinary, or transport pledge: `{type, note}`. Notifies the reporter. |
 | POST | `/shelters` | Register a shelter owned by the current user. |
 | GET | `/shelters` | Public available shelters; optional `lat`, `lng`, `radius`, and `species`. Exact coordinates and addresses are excluded. |
 | GET | `/shelters/mine` | Current user's shelters, including their private addresses and coordinates. |
@@ -65,6 +67,7 @@ Register or log in to obtain a token, then send `Authorization: Bearer <token>`.
 | GET | `/funding` | Requester's funding records; reviewers can see all requests. |
 | POST | `/funding/:id/reviews` | Independent reviewer submits `{decision, note, amountINR?}`. |
 | GET | `/notifications` | Current user's persisted notification inbox. |
+| GET | `/rewards` | Current user's rewards from independently verified placements. |
 | PATCH | `/notifications/:id/read` | Mark an owned notification read. |
 | GET | `/agents` | List the seven agent identifiers. |
 | POST | `/agents/assessments` | Run an advisory Groq assessment for an owned record or as a reviewer. |
@@ -190,4 +193,6 @@ npm test
 
 Tests start an isolated MongoDB replica set with `mongodb-memory-server-core`, never your Atlas database. Its first test run downloads a MongoDB binary; alternatively set `MONGOMS_SYSTEM_BINARY` to an installed `mongod` executable and `MONGOMS_VERSION` to its version. Installing the backend does not download a test database binary. Provider calls are mocked and do not require credentials.
 
-The existing frontend still uses local storage; it has not been switched to these APIs. Blockchain settlement, donation processing, resource inventory, adoption, email verification / password recovery, scheduled weather checks, and push delivery remain separate implementation work. No blockchain or payment credentials are requested until a real settlement adapter is added.
+The frontend connects to these APIs through its Vite proxy in development. It supports authentication, reports and uploads, shelter reservations, arrival evidence, care updates, reviewer queues, funding requests, Groq assessments, and Socket.IO notifications. Public shelter markers use rounded area coordinates; owners can see their exact private shelter locations.
+
+Blockchain settlement, donation processing, resource inventory, adoption, email verification / password recovery, scheduled weather checks, and background push delivery remain separate implementation work. No blockchain or payment credentials are requested until a real settlement adapter is added.

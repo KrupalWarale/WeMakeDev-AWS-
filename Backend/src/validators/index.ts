@@ -11,12 +11,15 @@ export const reportInput = z.object({
   photoId: id, location: point, city: text(1, 100), neighborhood: text(1, 150),
   condition: text(15, 2000), needs: z.array(text(1, 100)).max(10).default([]),
   urgent: z.boolean().default(false),
+  landmark: text(0, 300).default(''), estimatedNightTempC: z.number().min(-60).max(60).optional(),
 }).strict();
 export const shelterInput = z.object({
   name: text(2, 120), kind: text(2, 100), city: text(1, 100), neighborhood: text(1, 150),
   address: text(5, 500), location: point, photoId: id, capacity: z.number().int().min(1).max(100),
   species: z.array(z.enum(['dog', 'cat'])).min(1).max(2),
   availableFrom: z.iso.datetime().transform(s => new Date(s)), availableUntil: z.iso.datetime().transform(s => new Date(s)),
+  amenities: z.array(text(1, 100)).max(20).default([]), careSupportNote: text(0, 2000).default(''),
+  maxDurationDays: z.number().int().min(1).max(365).default(21),
 }).strict().refine(v => v.availableUntil > v.availableFrom && v.availableUntil > new Date(), 'Availability must end after its start and in the future');
 export const placementInput = z.object({ reportId: id, shelterId: id, endsAt: z.iso.datetime().transform(s => new Date(s)) }).strict();
 export const reviewInput = z.object({ decision: z.enum(['approve', 'reject']), note: text(10, 1500) }).strict();

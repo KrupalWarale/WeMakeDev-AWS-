@@ -260,3 +260,32 @@ test('Cloudinary upload validates bytes, restricts private evidence, and returns
     env.CLOUDINARY_CLOUD_NAME = ''; env.CLOUDINARY_API_KEY = ''; env.CLOUDINARY_API_SECRET = '';
   }
 });
+
+test('frontend catalog includes animals in care and exposes only approximate public shelter areas', async () => {
+  const response = await request(app).get('/api/v1/animals?limit=100').expect(200);
+  const caredFor = response.body.data.find((a: { status: string }) => a.status === 'sheltered');
+  assert(caredFor); assert(caredFor.report._id); assert(caredFor.photoUrl.startsWith('https://'));
+  const registered = await Shelter.findOne({ owner: host.id }); assert(registered);
+  await Shelter.updateOne({ _id: registered._id }, { $set: { capacity: 3, location: { type: 'Point', coordinates: [77.234567, 28.612345] } } });
+  const directory = await request(app).get('/api/v1/shelters').expect(200);
+  const publicShelter = directory.body.data.find((s: { _id: string }) => s._id === registered.id);
+  assert(publicShelter); assert.equal(publicShelter.address, undefined); assert.equal(publicShelter.location, undefined);
+  assert.deepEqual(publicShelter.mapLocation.coordinates, [77.23, 28.61]);
+  const rewards = await request(app).get('/api/v1/rewards').set('Authorization', bearer(host)).expect(200);
+  assert.equal(rewards.body.data.length, 1);
+  const unrelated = await request(app).get('/api/v1/rewards').set('Authorization', bearer(outsider)).expect(200);
+  assert.equal(unrelated.body.data.length, 0);
+});
+
+test('assistance pledges persist in animal history and notify the reporter without claiming fulfillment', async () => {
+  const report = await Report.findOne({ reporter: reporter.id }); assert(report);
+  const before = (await Animal.findById(report.animal))?.status;
+  await request(app).post(`/api/v1/reports/${report.id}/assistance`).send({ type: 'transport', note: 'Can provide evening transport to shelter' }).expect(401);
+  const response = await request(app).post(`/api/v1/reports/${report.id}/assistance`).set('Authorization', bearer(outsider)).send({ type: 'transport', note: 'Can provide evening transport to shelter' }).expect(201);
+  assert.equal(response.body.data.status, 'pledged'); assert.equal(response.body.data.contributor, outsider.id);
+  assert.equal((await Animal.findById(report.animal))?.status, before);
+  const detail = await request(app).get(`/api/v1/animals/${report.animal}`).expect(200);
+  assert.equal(detail.body.data.assistance[0].type, 'transport');
+  assert(await Notification.exists({ user: reporter.id, type: 'assistance_pledged', entityId: report.id }));
+  await request(app).post(`/api/v1/reports/${report.id}/assistance`).set('Authorization', bearer(outsider)).send({ type: 'shelter', note: 'Cannot bypass the placement verification flow' }).expect(400);
+});

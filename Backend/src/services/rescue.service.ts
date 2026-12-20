@@ -21,7 +21,7 @@ export async function createReport(actor: Principal, input: z.infer<typeof repor
     } else {
       [animal] = await Animal.create([{ name: input.name, species: input.species, breedNote: input.breedNote, ageEstimate: input.ageEstimate, reporter: actor.id, photo: input.photoId, status: input.urgent ? 'urgent' : 'needs_shelter' }], { session });
     }
-    const [report] = await Report.create([{ animal: animal._id, reporter: actor.id, photo: input.photoId, location: input.location, city: input.city, neighborhood: input.neighborhood, condition: input.condition, needs: input.needs }], { session });
+    const [report] = await Report.create([{ animal: animal._id, reporter: actor.id, photo: input.photoId, location: input.location, city: input.city, neighborhood: input.neighborhood, condition: input.condition, needs: input.needs, landmark: input.landmark, estimatedNightTempC: input.estimatedNightTempC }], { session });
     const notifications = await notifyNearby(report, session);
     return { animal, report, notifications };
   });
@@ -40,6 +40,7 @@ export async function acceptPlacement(actor: Principal, input: z.infer<typeof pl
       $expr: { $lt: ['$occupied', '$capacity'] },
     }, { $inc: { occupied: 1 } }, { returnDocument: 'after', session }), 'No eligible space in your shelter');
     if (input.endsAt <= now) throw new ApiError(400, 'Placement must end in the future');
+    if (input.endsAt.getTime() - now.getTime() > shelter.maxDurationDays * 86400000) throw new ApiError(400, 'Placement exceeds this shelter\'s maximum stay duration');
     const [placement] = await Placement.create([{ animal: animal._id, report: report._id, shelter: shelter._id, caregiver: actor.id, selfSheltering: report.reporter.toString() === actor.id, startsAt: now, endsAt: input.endsAt }], { session });
     animal.activePlacement = placement._id;
     await animal.save({ session });

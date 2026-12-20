@@ -50,6 +50,7 @@ const reportSchema = new Schema({
   location: { type: point, required: true },
   city: { type: String, required: true }, neighborhood: { type: String, required: true },
   condition: { type: String, required: true }, needs: { type: [String], default: [] },
+  landmark: { type: String, default: '' }, estimatedNightTempC: Number,
   status: { type: String, enum: ['open', 'placed', 'closed'], default: 'open' },
 }, options);
 reportSchema.index({ location: '2dsphere' });
@@ -68,6 +69,8 @@ const shelterSchema = new Schema({
   availableFrom: { type: Date, required: true }, availableUntil: { type: Date, required: true },
   accepting: { type: Boolean, default: true },
   verified: { type: Boolean, default: false },
+  amenities: { type: [String], default: [] }, careSupportNote: { type: String, default: '' },
+  maxDurationDays: { type: Number, default: 21, min: 1 },
 }, options);
 shelterSchema.index({ location: '2dsphere' });
 export const Shelter = model('Shelter', shelterSchema);

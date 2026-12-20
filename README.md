@@ -20,6 +20,8 @@ Winter Ledger lets people report animals with photographs and GPS locations, con
 
 ## AWS Deployment and Integrations
 
+This is a future deployment reference. The current backend uses MongoDB Atlas, Cloudinary, and Groq, with no AWS service dependencies. See [Backend setup and API documentation](Backend/README.md).
+
 | AWS Service | Use Case |
 |---|---|
 | [![Application Load Balancer](https://img.shields.io/badge/Application_Load_Balancer-8C4FFF?style=for-the-badge)](https://aws.amazon.com/elasticloadbalancing/application-load-balancer/) | Route HTTPS and WebSocket traffic to the application hosted on EC2. |
@@ -159,8 +161,8 @@ flowchart TB
 ### How It Connects to the Application
 
 1. **Donate:** A donor connects a wallet and signs a donation to an animal escrow or the community pool. The application tracks its status until the required network confirmations are reached.
-2. **Request assistance:** A shelterer submits an expense request through the application. Evidence stays in S3, while MongoDB stores care records and request details.
-3. **Verify and approve:** Bedrock assists with evidence assessment and allocation recommendations. Independent reviewers authorize eligible payouts; the backend submits or relays their verifiable approvals through the RPC provider. AI cannot authorize fund transfers.
+2. **Request assistance:** A shelterer submits an expense request through the application. Evidence stays in Cloudinary, while MongoDB Atlas stores care records and request details.
+3. **Verify and approve:** Groq assists with evidence assessment and allocation recommendations. Independent reviewers authorize eligible amounts. The planned blockchain adapter will submit or relay their verifiable approvals through the RPC provider; AI cannot authorize fund transfers.
 4. **Release funds:** The disbursement contract validates approvals, available funds, spending restrictions, and whether the expense has already been paid, then transfers the approved amount to the shelterer's wallet.
 5. **Update the ledger:** The backend reconciles confirmed contract events into MongoDB and publishes Socket.IO updates. Users see transaction status and explorer links in the application.
 
@@ -190,15 +192,15 @@ Winter Ledger's planned AI layer supports animal identification, shelter coordin
 
 ### Application Integration and Decision Boundaries
 
-The Node.js backend coordinates agent tasks, retrieves authorized evidence from S3 and records from MongoDB, and invokes suitable models through Amazon Bedrock. AWS Lambda handles bounded background tasks. Image comparison and receipt extraction require appropriate embedding and document-processing components alongside model inference.
+The Node.js / TypeScript backend coordinates agent assessments, retrieves authorized evidence from Cloudinary and records from MongoDB Atlas, and invokes text or vision models through Groq. Assessment endpoints are available for all seven agents. Persistent image embeddings, scheduled tasks, and automatic agent orchestration will be added separately.
 
 Each assessment should record its evidence references, model version, confidence, explanation, and review status. Low-confidence or conflicting evidence is escalated to a human reviewer. AI recommendations cannot independently approve identity merges, certify physical care, penalize users, or transfer funds; backend policies, authorized reviewers, and smart contracts retain those responsibilities.
 
-**Current implementation:** The frontend contains a deterministic funding-evaluation simulation in `Frontend/src/utils/ledger.ts`, based on receipt presence, summary completeness, care-log counts, and category cost benchmarks. It does not inspect receipt contents or run these AI agents. The agents above describe the planned integration, rather than deployed capabilities.
+**Current implementation:** The frontend connects to the Node.js / TypeScript backend for authentication, animal reports, Cloudinary uploads, shelters, care records, independent reviews, funding requests, Groq assessments, and live notifications. Payment processing and blockchain settlement remain separate integrations. See [Backend/README.md](Backend/README.md) for available routes and integration boundaries.
 
 ## Project Structure
 
-The frontend and documentation exist today. `Backend/` below is the proposed Node.js / Express.js MVC structure; these backend files and directories have not been created. React components currently provide the user-facing views, while the planned backend separates models, request controllers, and application services.
+The frontend provides the user-facing views. The Node.js / TypeScript backend separates MongoDB models, request controllers, application services, and API routes.
 
 ```text
 WinterLedger/
@@ -206,16 +208,18 @@ WinterLedger/
 │   ├── src/
 │   │   ├── assets/                 # Animal and shelter images
 │   │   ├── components/             # Screens, maps, forms, and detail drawers
-│   │   ├── data/                   # Seed data
-│   │   ├── utils/                  # Local storage, funding simulation, and tests
-│   │   ├── App.tsx                 # Application state and navigation
+│   │   ├── api/                    # Backend client, DTOs, adapters, and live state
+│   │   ├── data/                   # City configuration and presentation assets
+│   │   ├── utils/                  # Formatting, filtering, and utility tests
+│   │   ├── App.tsx                 # Application entry component
+│   │   ├── ConnectedApp.tsx        # API-backed navigation and rescue workflows
 │   │   ├── types.ts                # Shared frontend types
 │   │   ├── main.tsx                # Application entry point
 │   │   └── index.css               # Global styles
 │   ├── .env.example
 │   ├── package.json
 │   └── vite.config.ts
-├── Backend/                        # Planned Node.js / Express.js backend
+├── Backend/                        # Node.js / TypeScript / Express.js backend
 │   ├── src/
 │   │   ├── config/                 # Database, environment, and provider configuration
 │   │   ├── models/                 # MongoDB models and schemas
@@ -226,12 +230,13 @@ WinterLedger/
 │   │   ├── middleware/             # Authentication, permissions, and error handling
 │   │   ├── validators/             # Request validation
 │   │   ├── sockets/                # Socket.IO authentication, rooms, and events
-│   │   ├── jobs/                   # Weather checks, reminders, and chain synchronization
 │   │   ├── utils/                  # Shared helpers
-│   │   ├── app.js                  # Express application configuration
-│   │   └── server.js               # HTTP and Socket.IO server startup
+│   │   ├── app.ts                  # Express application configuration
+│   │   └── server.ts               # HTTP and Socket.IO server startup
+│   ├── scripts/                    # Operator role assignment
 │   ├── tests/                      # API, policy, and integration tests
-│   ├── .env.example                # Configuration template without secrets
+│   ├── .env.example                # Required credentials and configurable policies
+│   ├── README.md                   # Backend setup and API reference
 │   └── package.json
 ├── docs/
 │   └── images/                     # README screenshots and workflow diagram
@@ -257,6 +262,8 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000). If the port is occupied, use the address printed by Vite.
 
+Keep the backend running on port 5000. The frontend proxies API and Socket.IO connections to it; no provider credentials are needed in the frontend. Register or sign in through the Profile button. Backend-unavailable errors are shown explicitly, without loading demo records.
+
 ### Start the Backend
 
 In a separate terminal, from the repository root:
@@ -264,5 +271,12 @@ In a separate terminal, from the repository root:
 ```bash
 cd Backend
 npm install
+```
+
+Copy `Backend/.env.example` to `Backend/.env` and fill in the required credentials, then run:
+
+```bash
 npm run dev
 ```
+
+Backend API: [http://localhost:5000/api/v1](http://localhost:5000/api/v1). Full setup and endpoint examples: [Backend/README.md](Backend/README.md).
