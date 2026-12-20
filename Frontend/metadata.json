@@ -1,0 +1,6 @@
+{
+  "name": "Winter Ledger",
+  "description": "A community-driven, map-first animal welfare ledger connecting street dogs and cats with winter shelter, care verification, and transparent INR donations across India.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
